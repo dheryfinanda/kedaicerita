@@ -1,0 +1,83 @@
+name: Drawing provider synthetic validation (Gemini primary, Qwen support and Grok fallback)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "drawing-ai-gemini.js"
+      - "drawing-ai-parallel.js"
+      - "drawing-session-worker.js"
+      - "drawing-session-client.js"
+      - "run-drawing-vision-validation.mjs"
+      - "tests/drawing-ai-parallel.test.mjs"
+      - "tests/drawing-session-worker.test.mjs"
+      - "sesi-menggambar.html"
+      - "wrangler.toml"
+      - ".github/workflows/drawing-vision-live-synthetic.yml"
+  push:
+    paths:
+      - "drawing-ai-gemini.js"
+      - "drawing-ai-parallel.js"
+      - "drawing-session-worker.js"
+      - "drawing-session-client.js"
+      - "run-drawing-vision-validation.mjs"
+      - "tests/drawing-ai-parallel.test.mjs"
+      - "tests/drawing-session-worker.test.mjs"
+      - "sesi-menggambar.html"
+      - "wrangler.toml"
+      - ".github/workflows/drawing-vision-live-synthetic.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drawing-vision-live-synthetic
+  cancel-in-progress: false
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Run drawing provider and worker tests
+        run: |
+          node --experimental-default-type=module --test tests/drawing-ai-parallel.test.mjs tests/drawing-session-worker.test.mjs
+
+  live-synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Verify synthetic-test credentials
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          for name in GEMINI_API_KEY XAI_API_KEY CLOUDFLARE_API_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is missing. No provider request was sent."
+              exit 1
+            fi
+          done
+      - name: Run Gemini primary multimodal HTP synthetic test with Qwen and Grok fallback/cross-check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node --experimental-default-type=module run-drawing-vision-validation.mjs
+      - name: Upload synthetic validation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: drawing-gemini-qwen-grok-synthetic-validation
+          path: validation-output/drawing-vision-validation.json
+          if-no-files-found: ignore
+          retention-days: 14

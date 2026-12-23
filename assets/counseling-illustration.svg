@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" role="img" aria-labelledby="title desc">
+<title id="title">Ilustrasi konseling klinis</title><desc id="desc">Dua orang sedang melakukan percakapan konseling dengan simbol catatan, empati, dan kesehatan mental.</desc>
+<defs>
+ <linearGradient id="chair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B99AE5"/><stop offset="1" stop-color="#6E5BC2"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5C9DC"/><stop offset="1" stop-color="#B59BE8"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6D79D4"/><stop offset="1" stop-color="#414E9E"/></linearGradient>
+</defs>
+<ellipse cx="360" cy="402" rx="270" ry="16" fill="#342D78" opacity=".18"/>
+<g fill="none" stroke="#E8DDFB" stroke-width="5" stroke-linecap="round" opacity=".85">
+ <path d="M70 330c-34-52-27-105 4-139 8 40 16 65 37 82M94 294c-27-9-43-28-53-51 28 5 47 18 59 39M648 326c31-52 24-104-8-139-7 40-14 65-34 82M625 291c27-9 43-28 53-51-28 5-47 18-59 39"/>
+</g>
+<g>
+ <path d="M120 278c-5-54 18-88 70-91 55-3 80 30 79 86l-7 94H129z" fill="url(#chair)"/>
+ <path d="M454 278c-5-54 18-88 70-91 55-3 80 30 79 86l-7 94H463z" fill="url(#chair)"/>
+ <path d="M151 366h-15l-9 35h146l-7-35" fill="#51428E"/><path d="M485 366h-15l-9 35h146l-7-35" fill="#51428E"/>
+</g>
+<!-- left counselor -->
+<g>
+ <path d="M202 144c-34 0-52 26-48 59l8 48 76 1 16-56c7-31-17-52-52-52z" fill="#392B68"/>
+ <ellipse cx="205" cy="191" rx="34" ry="43" fill="#E8A98F"/>
+ <path d="M174 185c2-38 25-54 56-42 20 8 25 27 20 45-13-8-23-18-29-31-10 18-27 27-47 28z" fill="#392B68"/>
+ <path d="M176 237c-30 13-45 43-46 83l-1 46h150l-8-75c-4-34-28-52-56-56z" fill="url(#blue)"/>
+ <path d="M180 246l-33 57 40 27 29-46M234 245l28 54-24 20-30-38" fill="#E8A98F"/>
+ <path d="M158 282l-27 38 31 18 26-30" fill="#E8A98F"/>
+ <path d="M189 362l-9 40h49l10-40M233 362l20 40h45l-29-48" fill="#29285B"/>
+ <path d="M178 401h56M254 401h48" stroke="#29285B" stroke-width="10" stroke-linecap="round"/>
+ <path d="M220 251l24 46-17 20-32-35" fill="#F6F0FF"/>
+ <path d="M205 279l50 29-13 13-51-22" fill="#D6C5F3"/>
+</g>
+<!-- right client -->
+<g>
+ <path d="M516 147c-36-5-60 18-60 56l5 49 87 4 15-55c7-31-14-49-47-54z" fill="#30245D"/>
+ <ellipse cx="521" cy="195" rx="33" ry="42" fill="#E5A48C"/>
+ <path d="M489 185c3-33 28-50 58-39 22 9 30 28 25 49-13-5-29-18-36-30-9 17-27 25-47 20z" fill="#30245D"/>
+ <path d="M484 244c-26 10-43 35-45 72l-4 50h158l-7-78c-3-30-26-43-53-48z" fill="url(#cloth)"/>
+ <path d="M486 253l-37 40-24 11-17-9c-8-4-17 2-13 10l18 20c8 9 22 10 33 4l54-32M549 251l28 48-19 26-31-35" fill="#E5A48C"/>
+ <path d="M471 360l-13 42h49l14-42M526 360l-2 42h49l-10-42" fill="#35306E"/>
+ <path d="M454 402h54M523 402h53" stroke="#35306E" stroke-width="10" stroke-linecap="round"/>
+</g>
+<!-- conversation cards -->
+<g>
+ <rect x="42" y="66" width="104" height="86" rx="17" fill="#fff" stroke="#BDA7E5" stroke-width="4"/>
+ <path d="M74 152l-3 19 24-18" fill="#fff" stroke="#BDA7E5" stroke-width="4" stroke-linejoin="round"/>
+ <rect x="66" y="91" width="34" height="31" rx="5" fill="none" stroke="#8064C4" stroke-width="5"/>
+ <path d="m72 105 9 9 18-20" fill="none" stroke="#8064C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="276" y="54" width="154" height="126" rx="18" fill="#fff" stroke="#BDA7E5" stroke-width="4"/>
+ <path d="M302 89h100M302 117h100M302 145h82" stroke="#C8B9E4" stroke-width="6" stroke-linecap="round"/>
+ <path d="m294 88 7 7 13-15m-20 37 7 7 13-15m-20 36 7 7 13-15" fill="none" stroke="#8064C4" stroke-width="4" stroke-linecap="round"/>
+ <rect x="470" y="75" width="104" height="86" rx="17" fill="#fff" stroke="#BDA7E5" stroke-width="4"/>
+ <path d="M495 161l-3 18 24-18" fill="#fff" stroke="#BDA7E5" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M522 101c-11-15-31-5-25 12 4 11 25 25 25 25s21-14 25-25c6-17-14-27-25-12z" fill="#C47AB9"/>
+ <rect x="300" y="0" width="98" height="88" rx="16" fill="#fff" stroke="#BDA7E5" stroke-width="4"/>
+ <path d="M322 36c4-14 20-21 30-12 8-9 24-2 27 12-3 20-15 31-28 36-14-5-26-16-29-36z" fill="#DCA7D9" stroke="#A77FC8" stroke-width="3"/>
+ <path d="M333 38c5-7 11-8 17-4 5-4 11-3 16 4M350 28v32" stroke="#A77FC8" stroke-width="3" fill="none"/>
+</g>
+<g fill="#E8DDFB" opacity=".9"><circle cx="178" cy="47" r="18"/><circle cx="222" cy="32" r="9"/><circle cx="630" cy="74" r="14"/></g>
+</svg>

@@ -1,0 +1,21 @@
+name: Anthropic adapter safety tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/anthropic-clinical-adapter]
+jobs:
+  adapter-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --experimental-default-type=module --check worker.js
+      - run: node --experimental-default-type=module --check anthropic-adapter.js
+      - run: node --experimental-default-type=module --test tests/anthropic-adapter.test.mjs
+      - name: Run synthetic Anthropic validation dry-run
+        env:
+          VALIDATION_DRY_RUN: "1"
+          VALIDATION_REPEATS: "2"
+        run: node --experimental-default-type=module run-validation.mjs

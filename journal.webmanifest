@@ -1,0 +1,20 @@
+{
+  "id": "/jurnal.html",
+  "name": "Jurnaling Harianku",
+  "short_name": "Jurnaling",
+  "description": "Jurnal harian klien dan pemantauan 30 hari.",
+  "start_url": "/jurnal.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7FF",
+  "theme_color": "#142B4A",
+  "icons": [
+    {
+      "src": "/assets/logo-asesmen-klinis.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

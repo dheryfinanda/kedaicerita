@@ -1,0 +1,152 @@
+name: Manual fallback deploy to Cloudflare Workers
+
+on:
+  # Automatic production deployment is owned by the validated deploy job in main.yml.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruangteduh-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Validate and deploy Worker + static assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check required deployment configuration
+        shell: bash
+        run: |
+          test -f wrangler.toml
+          test -f worker.js
+          test -f index.html
+          test -f sw.js
+          test -f telehealth-client.html
+          test -f telecounseling.html
+          test -f dashboard-ui.js
+          test -f sw-v11.js
+          test -f telehealth-dashboard.js
+          grep -q 'name = "asesmen-klinis-app"' wrangler.toml
+          grep -q 'binding = "DRAWING_PHOTOS"' wrangler.toml
+          grep -q 'bucket_name = "ruangteduh-sesi-menggambar"' wrangler.toml
+          test -f drawing-session-worker.js
+          test -f drawing-session-client.js
+          test -f drawing-session-client-v7.js
+          test -f psych-tools-workflow-htp-v3.js
+          test -f sesi-menggambar.html
+          grep -q 'directory = "."' wrangler.toml
+          grep -Fq 'run_worker_first = ["/api/*"]' wrangler.toml
+          grep -q 'binding = "ASESMEN_KV"' wrangler.toml
+          grep -q 'name = "CLIENT_ACCESS_LOCKS"' wrangler.toml
+
+      - name: Verify Cloudflare API token and account access
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+        shell: bash
+        run: bash .github/scripts/verify-cloudflare-token.sh
+
+      - name: Deploy Worker and complete static asset manifest
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CF_API_TOKEN_NORMALIZED }}
+          CLOUDFLARE_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::GitHub Actions secret CLOUDFLARE_API_TOKEN is missing."
+            exit 1
+          fi
+          npx --yes wrangler@4.171.0 deploy --config wrangler.toml --keep-vars
+
+      - name: Verify production API and Telehealth static assets
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base="https://asesmenklinis.my.id"
+          ok=0
+          for attempt in $(seq 1 15); do
+            body="$(curl --silent --show-error --location --max-time 15 "$base/api/version?deploy_check=$GITHUB_SHA-$attempt" || true)"
+            if VERSION_BODY="$body" python3 -c 'import json,os; d=json.loads(os.environ["VERSION_BODY"]); assert d.get("ok") is True and d.get("version") == "1.44"'; then
+              ok=1
+              break
+            fi
+            sleep 4
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::Production Worker API did not report version 1.44 after deployment."
+            exit 1
+          fi
+          for asset in /hasil-asesmen-responsive.css?v=20261218-score-ui-v1 /telecounseling.html /telehealth-client.html /telehealth-client.js?v=1 /telehealth-client.css?v=1 /telehealth-dashboard.js?v=7 /telehealth-dashboard.css?v=3; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base$asset" -o /dev/null
+          done
+          for asset in /billing.html /billing.css?v=20261216-midtrans-checkout-clickfix-v2 /billing-public.js?v=20261216-midtrans-checkout-clickfix-v2; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base$asset" -o /dev/null
+          done
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base/billing.html" -o /tmp/billing.html
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base/billing-public.js?v=20261216-midtrans-checkout-clickfix-v2" -o /tmp/billing-public.js
+          grep -Fq 'billing-public.js?v=20261216-midtrans-checkout-clickfix-v2' /tmp/billing.html || { echo "::error::Public invoice page does not reference the deployed checkout script version"; exit 1; }
+          grep -Fq 'document.addEventListener("click"' /tmp/billing-public.js || { echo "::error::Public invoice checkout click handler is missing"; exit 1; }
+          echo "Checking legacy route response"
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base/telecounseling.html" -o /tmp/telecounseling.html
+          grep -Fq 'window.location.replace(target)' /tmp/telecounseling.html || { echo "::error::Legacy Telehealth redirect page is missing its navigation handler"; exit 1; }
+          grep -Fq 'open=telehealth-session&amp;legacy=1' /tmp/telecounseling.html || { echo "::error::Legacy Telehealth redirect target is missing"; exit 1; }
+          echo "Checking current dashboard script"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$base/dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3" -o /tmp/dashboard-ui.js
+          grep -Fq 'requestedSection === "telehealth-session"' /tmp/dashboard-ui.js || { echo "::error::Dashboard activation handler is missing"; exit 1; }
+          grep -Fq 'id:"client-journaling",label:"Jurnaling Klien"' /tmp/dashboard-ui.js || { echo "::error::Dedicated Jurnaling Klien dashboard workspace is missing"; exit 1; }
+          grep -Fq 'existingJournalPanels' /tmp/dashboard-ui.js || { echo "::error::Dashboard does not reuse the existing examiner journal panel"; exit 1; }
+          grep -Fq 'journalPanel.parentElement !== journalPage' /tmp/dashboard-ui.js || { echo "::error::Dashboard does not relocate a connected journal panel into its dedicated workspace"; exit 1; }
+          echo "Checking Alat Tes Psikologi no longer contains the journal card"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$base/psych-tools-workflow-htp-v3.js" -o /tmp/psych-tools-workflow.js
+          if grep -Fq 'psych-tools-journal-card' /tmp/psych-tools-workflow.js; then echo "::error::Jurnaling Klien is still duplicated inside Alat Tes Psikologi"; exit 1; fi
+          grep -Fq '5. Kepribadian, Preferensi & Pola Relasi' /tmp/psych-tools-workflow.js || { echo "::error::Personality menu was not renumbered after removing the journal card"; exit 1; }
+          grep -Fq 'journalPage.appendChild(journal)' /tmp/psych-tools-workflow.js || { echo "::error::Journal workspace ownership guard is missing"; exit 1; }
+          if grep -Fq 'page.appendChild(journal)' /tmp/psych-tools-workflow.js; then echo "::error::Psychology tools still reparents the journal panel"; exit 1; fi
+          echo "Checking counselor journal link controls and PWA refresh marker"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$base/client-journaling-v20261210.js" -o /tmp/client-journaling.js
+          grep -Fq 'id="j30-link-create" class="j30b" type="button"' /tmp/client-journaling.js || { echo "::error::Jurnaling Klien link creation control is missing"; exit 1; }
+          grep -Fq 'el("j30-link").hidden=false;el("j30-link-copy").hidden=false;' /tmp/client-journaling.js || { echo "::error::Jurnaling Klien link copy controls are not revealed after creation"; exit 1; }
+          echo "Checking Telehealth panel and PWA cache"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$base/telehealth-dashboard.js?v=7" -o /tmp/telehealth-dashboard.js
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$base/sw-v11.js" -o /tmp/sw-v11.js
+          grep -Fq 'asesmen-klinis-shell-v78-uiux-precache-repair-v2-' /tmp/sw-v11.js || { echo "::error::Service Worker cache version is stale"; exit 1; }
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$base/telehealth-dashboard.css?v=3" -o /dev/null
+          grep -Fq 'data-client-select' /tmp/telehealth-dashboard.js || { echo "::error::Telehealth client registry picker is missing"; exit 1; }
+          grep -Fq '/api/clients' /tmp/telehealth-dashboard.js || { echo "::error::Telehealth client registry endpoint is missing"; exit 1; }
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base/sesi-menggambar.html" -o /tmp/sesi-menggambar.html
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base/drawing-session-client-v7.js" -o /tmp/drawing-session-client.js
+          grep -Fq 'Sesi Menggambar' /tmp/sesi-menggambar.html
+          grep -Fq 'drawing-session-client-v7.js' /tmp/sesi-menggambar.html
+          grep -Fq '/api/drawing/session' /tmp/drawing-session-client.js
+          grep -Fq 'image/jpeg' /tmp/drawing-session-client.js
+          grep -Fq 'xAI Grok menerima deskripsi Qwen dan jawaban PDI (tanpa foto)' /tmp/drawing-session-client.js
+          grep -Fq 'drawing-ai-consent-2026-12-v9' /tmp/drawing-session-client.js
+          grep -Fq 'Menunggu pemrosesan provider yang lolos gerbang: Gemini (utama), Qwen (observasi visual), dan Grok (opsional, teks saja).' /tmp/psych-tools-workflow.js
+          grep -Fq 'Draf sementara tersedia. Periksa status setiap provider dan verifikasi seluruh isi sebelum digunakan.' /tmp/psych-tools-workflow.js
+          grep -Fq 'const providerLabels={gemini:"Google Gemini",cloudflare:"Cloudflare Workers AI / Qwen",grok:"xAI Grok"};' /tmp/psych-tools-workflow.js
+          grep -Fq 'Grok tidak menerima foto asli.' /tmp/psych-tools-workflow.js
+          grep -Fq '/api/drawing/permissions' /tmp/psych-tools-workflow.js
+          grep -Fq 'issue.hidden = !verified || drawingPermissions.canIssueLink !== true' /tmp/psych-tools-workflow.js
+          grep -Fq 'results.hidden = !verified || drawingPermissions.canReview !== true' /tmp/psych-tools-workflow.js
+          grep -Fq 'drawingPermissionsPromiseToken' /tmp/psych-tools-workflow.js
+          grep -Fq 'latest.counselorToken === token' /tmp/psych-tools-workflow.js
+          for base in "https://asesmenklinis.my.id" "https://www.asesmenklinis.my.id"; do
+            status=$(curl --silent --show-error --location --output /tmp/drawing-unauth.json --write-out '%{http_code}' "$base/api/drawing/session?token=invalid")
+            test "$status" = "401"
+            status=$(curl --silent --show-error --location --output /tmp/drawing-results-unauth.json --write-out '%{http_code}' "$base/api/drawing/results?clientId=CLI-TEST")
+            test "$status" = "403"
+            status=$(curl --silent --show-error --location --output /tmp/drawing-permissions-unauth.json --write-out '%{http_code}' "$base/api/drawing/permissions")
+            test "$status" = "401"
+          done
+          grep -Fq '6. Sesi Menggambar' /tmp/psych-tools-workflow.js
+          echo "Production API v1.44, private R2 drawing flow, integrated report hook, and PWA cache rotation are verified."

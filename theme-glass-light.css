@@ -1,0 +1,226 @@
+/* Glass Light — ungu + cornflower blue. Hanya mode terang (tanpa mode gelap).
+   Visual-only: tidak mengubah perilaku, alur data, atau warna status semantik (bahaya/peringatan).
+   Dimuat TERAKHIR. TIDAK dimuat di jurnal harian klien (jurnal.html, /jurnal/). */
+:root {
+  color-scheme: light only;
+  --gl-bg: #eee9ff;
+  --gl-purple: #7c5cff;
+  --gl-purple-deep: #5b3fd0;
+  --gl-corn: #6495ed;
+  --gl-corn-deep: #2f55c4;
+  --gl-ink: #1e1546;
+  --gl-muted: #4b4478;
+  --gl-line: rgba(124, 92, 255, .28);
+  --gl-glass: rgba(255, 255, 255, .62);
+  --gl-glass-soft: rgba(255, 255, 255, .5);
+  --gl-shadow: 0 10px 30px rgba(91, 63, 208, .10);
+  --gl-radius: 22px;
+}
+
+/* ---------- Latar: lavender terang + pendar ungu/cornflower ---------- */
+html { background: var(--gl-bg) !important; }
+html body, html body.counselor-dashboard-active, html body.questionnaire-ui-active {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--gl-ink) !important;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(420px 420px at 6% 4%, rgba(124, 92, 255, .30), transparent 70%),
+    radial-gradient(460px 460px at 96% 96%, rgba(100, 149, 237, .34), transparent 70%),
+    radial-gradient(340px 340px at 92% 8%, rgba(100, 149, 237, .18), transparent 70%);
+}
+
+/* ---------- Permukaan kaca (kelas yang sudah dipakai aplikasi) ---------- */
+.glass-panel, .glass-card, .theme-glass-panel, .theme-glass-card,
+.qf-question-card, .qf-consent-card, .qf-identity-card, .qf-parent-card,
+.qf-questionnaire-menu-card, .login-premium-card,
+.glass, .tc-panel,
+div.bg-white, section.bg-white, article.bg-white, details.bg-white, aside.bg-white {
+  background: var(--gl-glass) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--gl-line) !important;
+  box-shadow: var(--gl-shadow) !important;
+}
+.glass-panel, .qf-question-card, .qf-consent-card, .qf-identity-card, .glass, .tc-panel, .login-premium-card {
+  border-radius: var(--gl-radius) !important;
+}
+.glass-card:hover, .theme-glass-card:hover { border-color: var(--gl-purple) !important; }
+
+/* ---------- Teks ---------- */
+.text-slate-900, .text-slate-800, .text-slate-700, .qf-question-title, .qf-domain-label { color: var(--gl-ink) !important; }
+.text-slate-600, .text-slate-500, .qf-question-hint, .qf-status, .qf-subtitle, .qf-option-description { color: var(--gl-muted) !important; }
+.accent-cornflower-text, .text-cornflower-deep { color: var(--gl-corn-deep) !important; }
+.accent-violet-text, .text-indigo-700 { color: var(--gl-purple-deep) !important; }
+
+/* ---------- Input ---------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+textarea, select, .glass-input {
+  background: rgba(255, 255, 255, .78) !important;
+  border: 1px solid var(--gl-line) !important;
+  color: var(--gl-ink) !important;
+  border-radius: 14px;
+}
+input::placeholder, textarea::placeholder { color: #6b6593; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, .glass-input:focus {
+  outline: none !important;
+  border-color: var(--gl-corn) !important;
+  box-shadow: 0 0 0 3px rgba(100, 149, 237, .35) !important;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--gl-purple-deep); }
+
+/* ---------- Tombol utama (cornflower) & sekunder (kaca) ---------- */
+.qf-button-primary, .login-submit-button, #btn-counselor-logout, .btn-brand-gradient,
+.btn-cornflower-solid, .btn.primary, .tc-btn-primary {
+  background: var(--gl-corn) !important;
+  color: #0f0a24 !important;
+  border: 0 !important;
+  box-shadow: 0 8px 20px rgba(100, 149, 237, .35) !important;
+  font-weight: 700;
+}
+.qf-button-primary:hover:not(:disabled), .login-submit-button:hover, #btn-counselor-logout:hover,
+.btn.primary:hover, .tc-btn-primary:hover { filter: brightness(1.05); }
+.qf-button-secondary, .btn.quiet, .tc-btn-light, .glass-pill-btn, .login-clear-button {
+  background: var(--gl-glass-soft) !important;
+  color: var(--gl-ink) !important;
+  border: 1px solid var(--gl-line) !important;
+}
+button:focus-visible, a:focus-visible, [role="tab"]:focus-visible {
+  outline: 3px solid rgba(100, 149, 237, .55) !important; outline-offset: 2px;
+}
+.qf-button, .btn, .tc-btn, .login-submit-button { min-height: 48px; border-radius: 16px; }
+
+/* ---------- Kuesioner klien ---------- */
+.qf-flow-header {
+  background: var(--gl-glass) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--gl-line) !important;
+  box-shadow: var(--gl-shadow) !important;
+  color: var(--gl-ink) !important;
+}
+.qf-flow-header::after { background: rgba(124, 92, 255, .14) !important; }
+.qf-flow-header h1, .qf-flow-header h2, .qf-flow-header p { color: var(--gl-ink) !important; }
+.qf-flow-header .eyebrow, .qf-flow-header span, .qf-flow-header .qf-eyebrow, .qf-flow-header .qf-subtitle { color: var(--gl-muted) !important; }
+.qf-progress-track, .qf-progress-track-light, .track { background: rgba(124, 92, 255, .18) !important; }
+.qf-progress-bar, .qf-progress-track-light .qf-progress-bar { background: var(--gl-corn) !important; }
+.qf-step-pill, .pill { background: rgba(100, 149, 237, .22) !important; color: var(--gl-corn-deep) !important; }
+.qf-option, .option, .grid-row {
+  background: var(--gl-glass-soft) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--gl-line) !important;
+  border-radius: 18px !important;
+  color: var(--gl-ink) !important;
+}
+#lgbtq-hiv-hub .qf-option { background: var(--gl-glass-soft) !important; }
+.qf-option:hover, .option:hover { border-color: var(--gl-corn) !important; background: rgba(255, 255, 255, .75) !important; }
+.qf-option:has(input:checked), .option:has(input:checked) {
+  border: 2px solid var(--gl-corn) !important;
+  background: rgba(100, 149, 237, .28) !important;
+  font-weight: 600;
+}
+.qf-option input[type="radio"]:checked { border-color: var(--gl-purple-deep) !important; background: var(--gl-purple-deep) !important; }
+.qf-option:focus-within { outline: 3px solid rgba(100, 149, 237, .5) !important; }
+.notice { background: rgba(100, 149, 237, .16) !important; border-color: var(--gl-line) !important; color: var(--gl-ink) !important; }
+.section { color: var(--gl-purple-deep) !important; }
+
+/* ---------- Masuk konselor ---------- */
+body.auth-login-active #clinician-auth-box.login-premium-card, #clinician-auth-box.login-premium-card {
+  background: var(--gl-glass) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important; backdrop-filter: blur(22px) saturate(140%) !important;
+  border: 1px solid var(--gl-line) !important;
+  box-shadow: var(--gl-shadow) !important;
+}
+#clinician-auth-box .login-field label, #clinician-auth-box.login-premium-card h2 { color: var(--gl-ink) !important; }
+#clinician-auth-box .login-welcome, #clinician-auth-box .login-copyright, #clinician-auth-box .login-footer-motto { color: var(--gl-muted) !important; }
+#clinician-auth-box .login-title-accent { background: var(--gl-corn) !important; }
+#clinician-auth-box .login-field label svg, #clinician-auth-box .login-input-icon { stroke: var(--gl-purple-deep) !important; }
+#clinician-auth-box .login-input-wrap input {
+  background: rgba(255, 255, 255, .78) !important; border: 1px solid var(--gl-line) !important; color: var(--gl-ink) !important;
+}
+#clinician-auth-box .login-input-wrap input::placeholder { color: #6b6593; }
+#clinician-auth-box .login-input-wrap input:focus { border-color: var(--gl-corn) !important; box-shadow: 0 0 0 3px rgba(100, 149, 237, .35) !important; }
+#clinician-auth-box .login-submit-button {
+  background: var(--gl-corn) !important; color: #0f0a24 !important; border: 0 !important;
+  box-shadow: 0 8px 20px rgba(100, 149, 237, .35) !important; font-weight: 700;
+}
+#clinician-auth-box .login-submit-button:hover { filter: brightness(1.05); box-shadow: 0 10px 24px rgba(100, 149, 237, .45) !important; }
+#clinician-auth-box .login-clear-button {
+  background: var(--gl-glass-soft) !important; color: var(--gl-ink) !important; border: 1px solid var(--gl-line) !important;
+}
+.login-footer-divider span { background: var(--gl-line) !important; }
+.login-footer-divider svg { stroke: var(--gl-purple) !important; }
+
+/* ---------- Dashboard konselor ---------- */
+body.counselor-dashboard-active > #app-topbar {
+  background: var(--gl-glass) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%);
+  border-bottom: 1px solid var(--gl-line) !important;
+  box-shadow: var(--gl-shadow) !important;
+}
+body.counselor-dashboard-active #counselor-display-name, body.counselor-dashboard-active #app-version-label { color: var(--gl-ink) !important; }
+body.counselor-dashboard-active #counselor-profile-avatar { border: 2px solid var(--gl-corn) !important; }
+body.counselor-dashboard-active #counselor-bottom-nav.dashboard-section-nav {
+  background: var(--gl-glass) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important; backdrop-filter: blur(22px) saturate(140%) !important;
+  border-right: 1px solid var(--gl-line) !important;
+}
+body.counselor-dashboard-active .counselor-sidebar-brand strong { color: var(--gl-ink) !important; }
+body.counselor-dashboard-active .counselor-sidebar-brand span { color: var(--gl-corn-deep) !important; }
+body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab {
+  background: transparent !important; color: var(--gl-ink) !important; border: 1px solid transparent !important; border-radius: 16px !important;
+}
+body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab:hover { background: rgba(255, 255, 255, .6) !important; }
+body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab .dashboard-nav-icon { color: var(--gl-purple-deep) !important; }
+body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab[aria-selected="true"] {
+  background: rgba(100, 149, 237, .30) !important; color: var(--gl-ink) !important;
+  border-color: var(--gl-corn) !important; font-weight: 700 !important;
+}
+body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab[aria-selected="true"] .dashboard-nav-icon { color: var(--gl-corn-deep) !important; }
+
+/* ---------- Telekonseling & halaman mandiri ---------- */
+.tc-title, .tc-panel h2 { color: var(--gl-ink); }
+.tc-subtitle { color: var(--gl-muted) !important; }
+a { color: var(--gl-corn-deep); }
+
+/* ---------- Login: menyamai spesifisitas aturan lama (body.auth-login-active) ---------- */
+body.auth-login-active #view-clinician { background: transparent !important; }
+body.auth-login-active #clinician-auth-box h2, body.auth-login-active #clinician-auth-box label { color: var(--gl-ink) !important; }
+body.auth-login-active #clinician-auth-box .login-title-accent { background: var(--gl-corn) !important; }
+body.auth-login-active #clinician-auth-box input {
+  background: rgba(255, 255, 255, .78) !important; color: var(--gl-ink) !important; border-color: var(--gl-line) !important;
+}
+body.auth-login-active #clinician-auth-box .login-submit-button {
+  background: var(--gl-corn) !important; color: #0f0a24 !important; border-color: var(--gl-corn) !important;
+}
+body.auth-login-active #clinician-auth-box .login-clear-button {
+  background: var(--gl-glass-soft) !important; color: var(--gl-ink) !important; border: 1px solid var(--gl-line) !important;
+}
+body.auth-login-active #clinician-auth-box .login-welcome, body.auth-login-active #clinician-auth-box .login-copyright,
+body.auth-login-active #clinician-auth-box .login-footer-motto, body.auth-login-active #clinician-auth-box .login-copyright p { color: var(--gl-muted) !important; }
+
+/* ---------- Hormati preferensi pengguna: tanpa animasi berlebih ---------- */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+body.auth-login-active #clinician-auth-box .login-submit-button, body.auth-login-active #clinician-auth-box .login-submit-button * { color: #0f0a24 !important; }
+
+
+/* ---------- Permintaan aksesibilitas visual: seluruh teks berwarna hitam ---------- */
+/* Aturan diletakkan paling akhir agar mengalahkan warna teks dari tema dan komponen lama. */
+html body, html body *,
+html body *::before, html body *::after,
+html body *::placeholder,
+html body a, html body button, html body input, html body textarea, html body select,
+html body option, html body label, html body summary,
+html body [class*="text-"], html body [style*="color"] {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html body input::placeholder,
+html body textarea::placeholder {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  opacity: 1 !important;
+}

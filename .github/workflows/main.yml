@@ -1,0 +1,1510 @@
+name: Repository validation
+# Validate application invariants, privacy boundaries, version consistency, and production assets.
+# RuangTeduh login integration: verify the minimal branded login, hidden compatibility hooks, and PWA cache entry.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asesmen-klinis-app-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    outputs:
+      deploy_required: ${{ steps.production_changes.outputs.deploy_required }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Detect production deployment changes
+        id: production_changes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Every validated push to main is a release candidate and must deploy.
+          # Pull requests and manual workflow dispatches remain non-deploying.
+          echo "deploy_required=true" >> "$GITHUB_OUTPUT"
+          echo "Production deployment required: true (all validated main pushes)."
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Assert general-provider order and clinical AI fail-closed policy
+        run: |
+          grep -q 'AI_ASSISTANT_AUTO_ORDER = "cloudflare,openrouter' wrangler.toml
+          grep -q 'AI_ASSISTANT_OPENROUTER_ENABLED = "false"' wrangler.toml
+          grep -q 'AI_ASSISTANT_GROQ_ENABLED = "true"' wrangler.toml
+          grep -q 'invocation_logs = false' wrangler.toml
+          grep -A4 '\[observability.logs\]' wrangler.toml | grep -q 'persist = false'
+          grep -A3 '\[observability.traces\]' wrangler.toml | grep -q 'persist = false'
+          grep -q 'AI_ASSISTANT_GEMINI_ENABLED = "false"' wrangler.toml
+          grep -q 'AI_ASSISTANT_OPENAI_ENABLED = "true"' wrangler.toml
+          grep -q 'AI_ENABLED = "true"' wrangler.toml
+          grep -q 'CLINICAL_GATE_ENABLED = "true"' wrangler.toml
+          grep -q 'APP_ENV = "production"' wrangler.toml
+          grep -q 'APP_ENV = "preview"' wrangler.toml
+          grep -q 'ACTIVE_AI_PROVIDERS = "gemini,grok,qwen,openrouter,xai"' wrangler.toml
+          grep -q 'ACTIVE_AI_PROVIDERS = ""' wrangler.toml
+          grep -q 'CLINICAL_AI_ALLOW_SENSITIVE_MEDIA = "false"' wrangler.toml
+          grep -q 'PREVIEW_AI_ISOLATED_ENABLED = "false"' wrangler.toml
+          ! grep -q 'AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED' wrangler.toml
+          grep -q 'AI_CLINICAL_CLOUDFLARE_LICENSE_APPROVED = "true"' wrangler.toml
+          grep -q 'AI_CLINICAL_CLOUDFLARE_LICENSE_APPROVED = "false"' wrangler.toml
+          grep -q 'AI_CLINICAL_CLOUDFLARE_APPROVED = "false"' wrangler.toml
+          grep -q 'AI_CLINICAL_CLOUDFLARE_MODEL_VALIDATED = "false"' wrangler.toml
+          grep -q 'AI_CLINICAL_QWEN_LICENSE_APPROVED = "false"' wrangler.toml
+          grep -q 'mode: "sequential-approved-provider-failover"' worker.js
+          grep -q 'activeClinicalProvider: primaryProvider' worker.js
+          grep -q 'CLINICAL_AI_PRIMARY_PROVIDER' worker.js
+          grep -q 'diagnosisFinalized: false' worker.js
+          grep -q 'FIVE_AI_PROVIDERS' multi-provider-tri-ai.js
+          grep -q 'parseApprovedProviderList = parseActiveProviderList' strict-clinical-ai-gate.js
+          grep -q 'AI_CLINICAL_GROK_APPROVED = "true"' wrangler.toml
+          grep -q 'AI_CLINICAL_GROK_APPROVED = "false"' wrangler.toml
+          grep -q 'AI_CLINICAL_GROK_MODEL_VALIDATED = "false"' wrangler.toml
+          grep -q 'integrationImplemented: true' worker.js
+          grep -q '\[ai\]' wrangler.toml
+      - name: Assert synchronized application release version
+        run: |
+          grep -q 'version:"1.44"' worker.js
+          ! grep -q 'id="app-version-label"' index.html
+          grep -q 'ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' index.html
+          grep -q 'hasil-asesmen-responsive.css?v=20261219-fullwidth-flat-v5' index.html
+          grep -q 'ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' index.html
+          grep -q 'app-v20261210.js?v=20261222-hasil-terpadu-v1' index.html
+          grep -q '/app-v20261210.js?v=20261222-hasil-terpadu-v1' sw-v11.js
+          grep -q 'dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3' index.html
+          grep -q '/dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3' sw-v11.js
+          grep -q '/ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' sw-v11.js
+          grep -q '/hasil-asesmen-responsive.css?v=20261219-fullwidth-flat-v5' sw-v11.js
+          grep -q '/ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' sw-v11.js
+          grep -q 'AsesmenKlinisApp v.1.44' app.js
+          test -f hasil-asesmen-responsive.css
+          grep -q 'AsesmenKlinisApp v.1.44' app-v20261210.js
+          grep -Fq 'const QUESTIONNAIRE_SESSION_POLICY' app.js
+          grep -Fq 'const QUESTIONNAIRE_SESSION_POLICY' app-v20261210.js
+          grep -q 'asesmen-klinis-shell-v81-hasil-terpadu-v1-' sw-v11.js
+          node --test tests/hasil-asesmen-responsive.test.mjs
+          grep -q "versionName '1.44'" android/app/build.gradle
+          grep -q "versionCode 25" android/app/build.gradle
+          grep -q 'binding = "DRAWING_PHOTOS"' wrangler.toml
+          grep -q '6. Sesi Menggambar' psych-tools-workflow.js
+          test -f drawing-session-worker.js
+          test -f drawing-ai-parallel.js
+          test -f drawing-session-client.js
+          test -f drawing-session-client-v7.js
+          test -f psych-tools-workflow-htp-v3.js
+          test -f sesi-menggambar.html
+          grep -q 'drawing-ai-consent-2026-12-v9' drawing-session-client-v7.js
+          grep -Fq 'const PHOTO_KINDS=["htp"]' drawing-session-client-v7.js
+          grep -Fq 'photo-htp' sesi-menggambar.html
+          grep -Fq 'Unggah hasil gambar HTP (satu paket)' sesi-menggambar.html
+          grep -Fq 'listClientDrawingRecords(env,clientId)' drawing-session-worker.js
+          grep -Fq 'limit:100' drawing-session-worker.js
+          grep -q 'foto komposisi HTP dan tujuh jawaban PDI dikirim ke Qwen' sesi-menggambar.html
+          grep -q 'xAI Grok menerima draf teks Qwen dan jawaban PDI, tetapi tidak menerima foto' sesi-menggambar.html
+          ! grep -q 'anthropic' drawing-ai-parallel.js
+          ! grep -q 'Anthropic Claude' drawing-session-worker.js
+          grep -q 'billing-dashboard.js?v=1.33' index.html
+          grep -q 'billing.css?v=1.33' index.html
+          test -f client-registration.html
+          test -f telehealth-client.html
+          test -f telecounseling.html
+          grep -q 'open=telehealth-session' telecounseling.html
+          grep -q 'requestedSection === "telehealth-session"' dashboard-ui.js
+          grep -q 'telehealth-legacy-route-v1' index.html
+          grep -q 'telehealth-legacy-route-v1' sw-v11.js
+          grep -Fq 'telehealth-dashboard.css?v=3' index.html
+          grep -Fq 'telehealth-dashboard.js?v=7' index.html
+          grep -Fq 'telehealth-dashboard.css?v=3' sw-v11.js
+          grep -Fq 'telehealth-dashboard.js?v=7' sw-v11.js
+          grep -q 'client-registration.html' sw-v11.js
+      - name: Check JavaScript syntax
+        run: |
+          bash -n .github/scripts/verify-cloudflare-token.sh
+          node --check questionnaire-ui.js
+          node --check app.js
+          node --check assistant-floating.js
+          node --input-type=module --check < assistant-provider-adapters.js
+          node --check reportStatusManager.js
+          node --check billing-dashboard.js
+          node --check professional-accounts-dashboard.js
+          node --check billing-public.js
+          node --input-type=module --check < billing-worker.js
+          node --input-type=module --check < professional-accounts-worker.js
+          node --input-type=module --check < clinical-session-history.js
+          node --check telehealth-dashboard.js
+          node --check dashboard-ui.js
+          node --check dashboard-recovery.js
+          node --check dashboard-drawer-navigation.js
+          grep -Fq 'counselor-sidebar-expanded' dashboard-drawer-navigation.js
+          grep -Fq '(min-width:1024px) and (orientation:landscape)' ruangteduh-dashboard.css
+          grep -Fq -- '--rt-sidebar-collapsed:76px' ruangteduh-dashboard.css
+          grep -Fq -- '--rt-sidebar-expanded:256px' ruangteduh-dashboard.css
+          grep -Fq 'overflow-wrap:anywhere!important' ruangteduh-dashboard.css
+          node --check ruangteduh-dashboard.js
+          node --check client-records.js
+          node --check integrated-assessment-report.js
+          node --check summary-journaling-card.js
+          node --check client-journaling.js
+          node --check psych-tools-workflow.js
+          node --input-type=module --check < drawing-session-worker.js
+          node --input-type=module --check < drawing-ai-parallel.js
+          node --input-type=module --check < drawing-ai-gemini.js
+          node --check run-drawing-vision-validation.mjs
+          node --check drawing-session-client.js
+          node --check drawing-session-client-v7.js
+          node --check psych-tools-workflow-htp-v3.js
+          node --check app-v20261210.js
+          node --check integrated-assessment-report-v20261210.js
+          node --input-type=module --check < worker.js
+          node --input-type=module --check < strict-clinical-ai-gate.js
+          node --input-type=module --check < multi-provider-tri-ai.js
+          node --check rekam-klinis-dewasa.js
+          node --check instruments.js
+          node --check communication-instruments.js
+          node --check cognitive-instruments.js
+          node --check session16-personality-instruments.js
+          node --check mbti-instrument.js
+          node --check personality-client.js
+          node --check personality-assessments.js
+          node --check personality-assessment-client.js
+          node --check session16-counselor-guide.js
+          node --check session17-soft-skills-instruments.js
+          node --check session18-self-protection-instruments.js
+          node --check session19-sleep-recovery-instruments.js
+          node --check session20-grief-adaptation-instruments.js
+          node --check session21-academic-occupational-instruments.js
+          node --check session22-meaning-values-purpose-instruments.js
+          node --check session25-trauma-instruments.js
+          node --check session25-clinical-instruments.js
+          node --check session25-narrative-exploration.js
+          node --check lgbtq-affirmative-questionnaire.js
+          node --check lgbtq-hiv-awareness-hub.js
+          node --check sos-tele-summary.js
+          node --check clinical-hub-bootstrap.js
+          node --check sw.js
+          node --check sw-v11.js
+          node --check jurnal/sw.js
+          node --check jurnal/update-ui.js
+          node --check app-v20261210.js
+          node --check client-journaling-v20261210.js
+          node --check client-records-v20261210.js
+          node --check integrated-assessment-report-v20261210.js
+          node --check summary-journaling-card-v20261210.js
+          node --check rekam-klinis-dewasa-pdf.js
+          node --input-type=module --check < worker.js
+          node --input-type=module --check < clinical-assessment-schema.js
+          node --input-type=module --check < clinical-assessment-scoring.js
+          node --input-type=module --check < clinical-assessment-client.js
+          node --input-type=module --check < clinical-assessment-dashboard.js
+          node --check session25-tat-examiner.js
+          node --check hiv-psychosocial-core.js
+          node --check hiv-psychosocial-client.js
+          node --check qrcodejs.js
+          node --check hiv-psychosocial-dashboard.js
+          node --input-type=module --check < hiv-psychosocial-worker.js
+      - name: Run deterministic clinical and LGBTQ/HIV result regression tests
+        run: |
+          node --test tests/*.test.js tests/*.test.mjs > /tmp/test-output.log 2>&1 || { cat /tmp/test-output.log; exit 1; }
+          tail -n 30 /tmp/test-output.log
+      - name: Run synthetic-only clinical provider validation
+        run: |
+          node --check run-cloudflare-groq-validation.mjs
+          node run-cloudflare-groq-validation.mjs
+      - name: Check DOM references, API routes, and local assets
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync, writeFileSync, rmSync } from "node:fs";
+          import { spawnSync } from "node:child_process";
+          import { runInNewContext } from "node:vm";
+          const html = readFileSync("index.html", "utf8");
+          for (const file of ["assessment.html", "questionnaire-ui.js", "questionnaire-ui.css", "clinical-assessment-schema.js", "clinical-assessment-scoring.js", "clinical-assessment-client.js", "clinical-assessment-dashboard.js", "session25-tat-examiner.js", "psych-tools-workflow.js", "psych-tools-workflow-htp-v3.js", "drawing-session-client-v7.js", "personality.html", "personality-client.js", "personality-assessment.html", "personality-assessments.js", "personality-assessment-client.js", "communication-instruments.js", "cognitive-instruments.js", "session16-personality-instruments.js", "mbti-instrument.js", "session16-counselor-guide.js", "session17-soft-skills-instruments.js", "session18-self-protection-instruments.js", "session19-sleep-recovery-instruments.js", "session20-grief-adaptation-instruments.js", "hiv-assessment.html", "hiv-psychosocial-core.js", "hiv-psychosocial-client.js", "hiv-psychosocial-dashboard.js", "hiv-psychosocial-worker.js", "app-v20261210.js", "client-journaling-v20261210.js", "client-records-v20261210.js", "integrated-assessment-report-v20261210.js", "summary-journaling-card-v20261210.js"]) {
+            if (!existsSync(file)) throw new Error("Missing clinical assessment asset: " + file);
+          }
+          const clinicalAssessmentWorker = readFileSync("worker.js", "utf8");
+          const clinicalAssessmentDashboard = readFileSync("clinical-assessment-dashboard.js", "utf8");
+          const session25TatExaminer = readFileSync("session25-tat-examiner.js", "utf8");
+          const integratedReport = readFileSync("integrated-assessment-report-v20261210.js", "utf8");
+          if (!clinicalAssessmentWorker.includes("handleSession25TatRecord") ||
+              !clinicalAssessmentWorker.includes("handleSession25SsctReview") ||
+              !clinicalAssessmentWorker.includes("/api/session25/tat") ||
+              !clinicalAssessmentWorker.includes("/api/session25/ssct-review") ||
+              !clinicalAssessmentDashboard.includes("clinical-assessment-link-tools") ||
+              !clinicalAssessmentWorker.includes("pausedQuestionnaireApi") ||
+              !clinicalAssessmentWorker.includes("archivedQuestionnaireRead") ||
+              !clinicalAssessmentWorker.includes('"/api/clinical-assessment/results"') ||
+              !clinicalAssessmentWorker.includes('"/api/clinical-assessment/review"') ||
+              !clinicalAssessmentDashboard.includes("clinical-assessment-link-tools") ||
+              !clinicalAssessmentDashboard.includes("STATUS PENGISIAN") ||
+              clinicalAssessmentDashboard.includes("/api/clinical-assessment/link")) {
+            throw new Error("Unapproved two-session intake must be blocked while historical results remain reviewable.");
+          }
+          if (!session25TatExaminer.includes("SESI 25 · PEMERIKSA") ||
+              !session25TatExaminer.includes("/api/session25/tat") ||
+              !session25TatExaminer.includes("/api/session25/ssct-review") ||
+              !integratedReport.includes("session25TatExaminerSection") ||
+              !integratedReport.includes("session25SsctExaminerSection") ||
+              !integratedReport.includes("Tidak ada skor, inferensi proyektif")) {
+            throw new Error("Examiner-only TAT capture and descriptive-only report integration are incomplete.");
+          }
+          const app = readFileSync("app.js", "utf8");
+          const worker = readFileSync("worker.js", "utf8");
+          const serviceWorker = readFileSync("sw-v11.js", "utf8");
+          const affirmative = readFileSync("lgbtq-affirmative-questionnaire.js", "utf8");
+          const awarenessHub = readFileSync("lgbtq-hiv-awareness-hub.js", "utf8");
+          const dash = readFileSync("dashboard-ui.js", "utf8");
+          const hivDashboard = readFileSync("hiv-psychosocial-dashboard.js", "utf8");
+          const hivWorkerModule = readFileSync("hiv-psychosocial-worker.js", "utf8");
+          const hivClientPage = readFileSync("hiv-assessment.html", "utf8");
+          const assessmentClientPage = readFileSync("assessment.html", "utf8");
+          if (!html.includes('qrcodejs.js?v=20261211-k2-qr-v1') ||
+              !serviceWorker.includes('/qrcodejs.js?v=20261211-k2-qr-v1') ||
+              !hivDashboard.includes("new window.QRCode") ||
+              !hivDashboard.includes("hiv-k2-qr-modal") ||
+              !hivDashboard.includes("Ketuk dua kali") ||
+              !hivDashboard.includes("showK2QrModal") ||
+              !hivDashboard.includes("SESI AKTIF") ||
+              !hivDashboard.includes("Buat tautan K1") ||
+              !hivDashboard.includes("Buat tautan K2") ||
+              !hivDashboard.includes("hiv-k1-human-coverage") ||
+              !hivDashboard.includes("/api/hiv-psychosocial/link") ||
+              !hivClientPage.includes('id="consent-panel"') ||
+              !hivClientPage.includes('id="quiz-panel"') ||
+              !hivClientPage.includes("hiv-psychosocial-client.js") ||
+              hivClientPage.includes('id="back-btn"') || hivClientPage.includes('id="save-exit-btn"') ||
+              !hivWorkerModule.includes("if(token||deviceId)") ||
+              !assessmentClientPage.includes("PENGISIAN DINONAKTIFKAN") ||
+              assessmentClientPage.includes("clinical-assessment-client.js") ||
+              !html.includes('id="initial-view-guard"') ||
+              !html.includes('html:not(.app-view-ready) #view-portal') ||
+              !html.includes('html:not(.app-view-ready):not(.client-entry) #view-clinician') ||
+              !html.includes('params.get("client") || params.get("clientId")') ||
+              !app.includes('document.documentElement.classList.add("app-view-ready")') ||
+              !app.includes('hasExplicitClientLink')) {
+            throw new Error("Initial route guard must show counselor login by default while preserving explicit client links.");
+          }
+          if (html.includes('id="clinician-lgbtq-tools"') ||
+              readFileSync("psych-tools-workflow.js", "utf8").includes("Kuesioner Khusus") ||
+              readFileSync("psych-tools-workflow.js", "utf8").includes("data-special-questionnaire") ||
+              !html.includes('id="questionnaires-disabled-notice"') ||
+              !html.includes('id="retired-questionnaire-controls"') ||
+              !app.includes('function showQuestionnairesDisabled()') ||
+              !app.includes('SESSION_KEYS.indexOf(sessionKey) === -1') ||
+              !app.includes('window.createAndCopyQuestionnaireLink = createAndCopyQuestionnaireLink') ||
+              !worker.includes('const sessionKeys = QUESTIONNAIRE_SESSION_KEYS') ||
+              !worker.includes('questionnaireLink.sessionKey !== sessionKey') ||
+              !worker.includes('Kode tautan khusus wajib disertakan') ||
+              !worker.includes('["/api/allow-session","/api/allow-questionnaire"]') ||
+              !readFileSync("psych-tools-workflow.js", "utf8").includes('Buat & Salin Tautan') ||
+              dash.includes('id = "hiv-psychosocial-results"') || !readFileSync("integrated-assessment-report-v20261210.js", "utf8").includes("Apakah Anda ingin menyertakan arsip asesmen HIV/psikososial") ||
+              dash.includes('Arsip Hasil Klaster HIV, IMS & Sikap Sosial') ||
+              dash.includes('resultsOnly:true') ||
+              !hivDashboard.includes('hiv-psychosocial-link-tools') ||
+              !hivDashboard.includes('SESI AKTIF') ||
+              !hivDashboard.includes('/api/hiv-psychosocial/link') ||
+              !hivDashboard.includes('hiv-psychosocial-results-ui') ||
+              !worker.includes('instrument !== "K1" && instrument !== "K2"') ||
+              !hivWorkerModule.includes('K1_SAFETY_PROTOCOL_REQUIRED') ||
+              !hivWorkerModule.includes('K1_SAFETY_PROTOCOL_VERSION') ||
+              !hivWorkerModule.includes('notifyCounselorOfEvent') ||
+              !hivWorkerModule.includes('async function createLink') ||
+              !hivWorkerModule.includes('async function claim') ||
+              !hivWorkerModule.includes('async function results') ||
+              !hivClientPage.includes('id="consent-panel"') ||
+              !hivClientPage.includes('id="quiz-panel"') ||
+              !hivClientPage.includes('hiv-psychosocial-client.js') ||
+               hivClientPage.includes('id="back-btn"') || hivClientPage.includes('id="save-exit-btn"') ||
+              !assessmentClientPage.includes('PENGISIAN DINONAKTIFKAN') ||
+              assessmentClientPage.includes('clinical-assessment-client.js') ||
+              dash.includes('lgbtq-hiv-awareness-menu-container') ||
+              dash.includes('btn-affirmative-ai-analysis') ||
+              !awarenessHub.includes('cfg.resultsOnly===true?resultsHtml():') ||
+              !/['"]lgbtq-hiv-awareness-hub\.js\?v=[^'"]+['"]/.test(html) ||
+              !worker.includes('["/api/journal/30days","/api/journal/30days/feedback","/api/journal/30days/signal"]') ||
+              !dash.includes('createExaminerPanel()') ||
+              !readFileSync("jurnal/index.html", "utf8").includes("client-journaling-v20261210.js")) {
+            throw new Error("Questionnaire retirement, archived result access, or independent Jurnaling Klien preservation validation is incomplete.");
+          }
+          const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]));
+          const refs = [...app.matchAll(/\bel\(["']([^"']+)["']\)/g)].map((m) => m[1]);
+          const missingIds = [...new Set(refs.filter((id) => !ids.has(id)))];
+          if (missingIds.length) {
+            throw new Error("DOM IDs referenced by app.js but missing in index.html: " + missingIds.join(", "));
+          }
+          const localAssets = [
+            "assets/logo-asesmen-klinis.png",
+            "assets/wallpaper-login.jpg",
+            "jurnal/index.html",
+            "jurnal/journal.webmanifest",
+            "jurnal/sw.js",
+            "assistant-floating.js",
+            "assistant-floating.css",
+          ];
+          const missingAssets = localAssets.filter((path) => !existsSync(path));
+          if (missingAssets.length) {
+            throw new Error("Required frontend assets are missing: " + missingAssets.join(", "));
+          }
+          const requiredRoutes = ["/api/hiv-psychosocial/results", "/api/hiv-psychosocial/review", "/api/clinical-assessment/results", "/api/clinical-assessment/review", "/api/login", "/api/counselor-profile", "/api/client-share", "/api/client-access/claim", "/api/clients", "/api/client", "/api/client-session", "/api/report", "/api/allow-session", "/api/allow-questionnaire", "/api/questionnaire-link", "/api/push-public-key", "/api/push-subscription", "/api/journal/push-public-key", "/api/journal/push-subscription", "/api/notifications", "/api/notifications/read", "/api/clinical-documentation", "/api/clinical-report-status", "/api/clinical-audit", "/api/adult-clinical-record", "/api/ai-clinical-assistant", "/api/journal/ai-summary-consent", "/api/ai-journal-summary", "/api/assistant/status", "/api/assistant/chat"];
+          const missingRoutes = requiredRoutes.filter((route) => !worker.includes('"' + route + '"'));
+          if (missingRoutes.length) {
+            throw new Error("Frontend API routes not found in worker.js: " + missingRoutes.join(", "));
+          }
+          if (!html.includes("/assets/wallpaper-login.jpg") || !app.includes("updateWallpaperBackground")) {
+            throw new Error("Login wallpaper reference or activation logic is missing.");
+          }
+          if (!worker.includes('headers.set("X-Frame-Options", "DENY")') ||
+              !worker.includes('headers.set("Permissions-Policy", "geolocation=()")') ||
+              !worker.includes('headers.set("Cross-Origin-Resource-Policy", "same-origin")')) {
+            throw new Error("API and static asset security headers must protect framing and camera/microphone access.");
+          }
+          const counselorHeaderIds = [
+            "counselor-top-actions",
+            "counselor-profile-avatar",
+            "counselor-display-name",
+            "btn-counselor-notifications",
+            "counselor-notification-panel",
+            "btn-counselor-logout"
+          ];
+          const missingHeaderIds = counselorHeaderIds.filter((id) => !ids.has(id));
+          if (missingHeaderIds.length) {
+            throw new Error("Counselor header elements are missing: " + missingHeaderIds.join(", "));
+          }
+          if (!app.includes('el("btn-counselor-notifications").addEventListener') ||
+              !app.includes('el("btn-counselor-logout").addEventListener') ||
+              !app.includes("openClinicianDashboard();")) {
+            throw new Error("Counselor header interactions or default login route are incomplete.");
+          }
+          const notificationIds = ["btn-enable-counselor-notifications", "counselor-notification-status", "counselor-notification-list"];
+          const missingNotificationIds = notificationIds.filter((id) => !ids.has(id));
+          if (missingNotificationIds.length) throw new Error("Notification UI elements missing: " + missingNotificationIds.join(", "));
+          if (!app.includes("enableCounselorPushNotifications") || !app.includes("pushManager.subscribe") || !serviceWorker.includes("addEventListener(\"push\"")) {
+            throw new Error("Push notification subscription or service worker handler is missing.");
+          }
+          const clinicalIds = [
+            "clinical-documentation-title",
+            "clinical-referral",
+            "clinical-background",
+            "clinical-interview",
+            "clinical-observation",
+            "clinical-informants",
+            "clinical-functioning",
+            "clinical-risk-status",
+            "clinical-risk-assessment",
+            "clinical-safety-plan",
+            "clinical-referral-plan",
+            "clinical-protective-factors",
+            "clinical-formulation",
+            "clinical-limitations",
+            "clinical-client-age", "clinical-consent-status", "clinical-guardian-name",
+            "clinical-guardian-relationship", "clinical-guardian-consent", "clinical-child-assent",
+            "clinical-consent-notes", "clinical-ai-cloudflare-consent-status", "clinical-ai-cloudflare-consent-notes", "clinical-audit-list",
+            "btn-save-clinical-documentation"
+          ];
+          const missingClinicalIds = clinicalIds.filter((id) => !ids.has(id));
+          if (missingClinicalIds.length) throw new Error("Clinical documentation UI elements are missing: " + missingClinicalIds.join(", "));
+          if (!ids.has("clinical-report-editor") || !ids.has("btn-report-save-content") ||
+              !app.includes("saveClinicalReportContent") ||
+              !worker.includes('body.type === "report_edit_save"') ||
+              !worker.includes('body.type === "report_edit_finalize"') ||
+              !worker.includes("REPORT_EDIT_CONFLICT") ||
+              !worker.includes("clinical-report-content:")) {
+            throw new Error("Editable seven-section report content, conflict protection, or server persistence is incomplete.");
+          }
+          const criticalPanelStart = html.indexOf('class="glass-card critical-panel"');
+          const criticalPanelEnd = html.indexOf("</section>", criticalPanelStart);
+          const criticalPanel = criticalPanelStart >= 0 && criticalPanelEnd > criticalPanelStart
+            ? html.slice(criticalPanelStart, criticalPanelEnd)
+            : "";
+          const exportActionIds = ["btn-print-pdf", "btn-copy-summary", "btn-share-wa"];
+          if (!criticalPanel ||
+              exportActionIds.some((id) => !criticalPanel.includes('id="' + id + '"') ||
+                (html.match(new RegExp('id="' + id + '"', "g")) || []).length !== 1) ||
+              !criticalPanel.includes('id="clinical-report-editor-details"') ||
+              !criticalPanel.includes('id="clinical-report-editor"') ||
+              html.includes("Hasil Asesmen — Tujuh Bagian")) {
+            throw new Error("Clinical review card must contain all export actions and the collapsible report editor, without a separate seven-section card.");
+          }
+          const dashboardUi = readFileSync("dashboard-ui.js", "utf8");
+          const adultRecordScript = readFileSync("rekam-klinis-dewasa.js", "utf8");
+          if (!app.includes('incomingParams.get("q")') ||
+              !app.includes('SESSION_KEYS.indexOf(sessionKey) === -1') ||
+              !worker.includes('const sessionKeys = QUESTIONNAIRE_SESSION_KEYS') ||
+              worker.includes('record.allowedSession = type') ||
+              !worker.includes('A signed invitation carries its own immutable sessionKey') ||
+              !worker.includes('sessionKey: type') ||
+              !worker.includes('"/api/questionnaire-link"') ||
+              worker.includes('["/api/allow-session","/api/allow-questionnaire","/api/questionnaire-link"]') ||
+              !readFileSync("psych-tools-workflow.js", "utf8").includes("Buat & Salin Tautan") ||
+              dashboardUi.includes("Hasil Asesmen Klinis &amp; Psikososial HIV") || !readFileSync("integrated-assessment-report-v20261210.js", "utf8").includes("Apakah Anda ingin menyertakan arsip asesmen HIV/psikososial") ||
+              !hivDashboard.includes("renderReportEditor") ||
+              !hivDashboard.includes("createResultsShell")) {
+            throw new Error("Session-scoped catalog mapping and archived result access must remain intact while general intake is paused.");
+          }
+          if (!html.includes('id="retired-questionnaire-controls"') ||
+              !html.includes('id="questionnaires-disabled-notice"') ||
+              !worker.includes('["/api/allow-session","/api/allow-questionnaire"].includes(url.pathname)') ||
+              worker.includes('["/api/allow-session","/api/allow-questionnaire","/api/questionnaire-link"]') ||
+              !readFileSync("psych-tools-workflow.js", "utf8").includes('/^sesi(?:[1-9]|1[0-9]|2[0-5])$/.test(item.key)') ||
+              (!dashboardUi.includes("nodes:[summary]") || !dashboardUi.includes("nodes:[journalPanel]") || !dashboardUi.includes("nodes:[sessionTools]")) ||
+              dashboardUi.includes("nodes:[integratedResultsHost,affirmativeTools]") ||
+              html.includes('id="clinician-lgbtq-tools"') ||
+              !readFileSync("integrated-assessment-report-v20261210.js", "utf8").includes("Apakah Anda ingin menyertakan arsip asesmen HIV/psikososial") ||
+              !hivDashboard.includes("hiv-psychosocial-link-tools") ||
+              !hivDashboard.includes("hiv-psychosocial-results-ui")) {
+            throw new Error("All twenty-five catalog sessions must remain distinct; the general intake pause, separate K1/K2 route, and Jurnaling Klien isolation must remain intact.");
+          }
+          if (
+              (!dashboardUi.includes("nodes:[summary]") || !dashboardUi.includes("nodes:[journalPanel]") || !dashboardUi.includes("nodes:[sessionTools]")) ||
+              !adultRecordScript.includes('["affirmativeSupport","Konteks & Kebutuhan Dukungan Afirmatif LGBTQ+ / HIV-IMS (berdasarkan persetujuan klien)","long"]') ||
+              !adultRecordScript.includes("buildLgbtqApaSummaryText(affirmative)")) {
+            throw new Error("Clinical record integration or seven-menu dashboard mapping is incomplete.");
+          }
+          if (
+              (!dashboardUi.includes("nodes:[summary]") || !dashboardUi.includes("nodes:[journalPanel]") || !dashboardUi.includes("nodes:[sessionTools]")) ||
+              !dashboardUi.includes("applyLgbtqDataToUI(record.lgbtqAffirmative") ||
+              !adultRecordScript.includes('["affirmativeSupport","Konteks & Kebutuhan Dukungan Afirmatif LGBTQ+ / HIV-IMS (berdasarkan persetujuan klien)","long"]') ||
+              !adultRecordScript.includes("buildLgbtqApaSummaryText(affirmative)")) {
+            throw new Error("LGBTQ+/HIV-IMS consent-based clinical-record handoff is missing.");
+          }
+          const cleanWorkspaceCss = readFileSync("clinical-workspace-clean.css", "utf8");
+          if (!html.includes("clinical-workspace-clean.css?v=20261216-clean-shell-v1") ||
+              !serviceWorker.includes("/clinical-workspace-clean.css?v=20261216-clean-shell-v1") ||
+              !cleanWorkspaceCss.includes("--ak-shell-sidebar:256px") ||
+              !cleanWorkspaceCss.includes("width:calc(100% - var(--ak-shell-sidebar))") ||
+              !cleanWorkspaceCss.includes("height:100dvh!important") ||
+              !cleanWorkspaceCss.includes("translateX(-105%)") ||
+              (cleanWorkspaceCss.match(/{/g) || []).length !== (cleanWorkspaceCss.match(/}/g) || []).length) {
+            throw new Error("Clean counselor workspace stylesheet must be linked, precached, responsive, and have balanced CSS blocks.");
+          }
+          const navSectionStart = dashboardUi.indexOf("const sections = [");
+          const navSectionDefinitions = dashboardUi.slice(navSectionStart, dashboardUi.indexOf("sections.forEach", navSectionStart));
+          if (navSectionStart < 0 ||
+              (navSectionDefinitions.match(/icon:'<svg/g) || []).length !== 7 ||
+              !dashboardUi.includes('id:"overview",label:"Ringkasan"') ||
+              !dashboardUi.includes('id:"psych-tests",label:"Alat Tes Psikologi"') ||
+              !dashboardUi.includes('id:"client-journaling",label:"Jurnaling Klien"') ||
+              !dashboardUi.includes('id:"documentation",label:"Hasil Asesmen"') ||
+              !dashboardUi.includes('id:"worksheets",label:"Lembar Kerja Ringkasan"') ||
+              !dashboardUi.includes('id:"adult-record",label:"Rekam Klien"') ||
+              !dashboardUi.includes('id:"telehealth-session",label:"Telehealth Session"') ||
+              dashboardUi.includes('id:"lgbtq-hiv-awareness"') ||
+              dashboardUi.includes("nodes:[integratedResultsHost,affirmativeTools]") ||
+              !dashboardUi.includes("dashboard-nav-label-popup") ||
+              !html.includes("clinical-workspace-clean.css") ||
+              !cleanWorkspaceCss.includes("--ak-shell-accent:#176b68") ||
+              !cleanWorkspaceCss.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important")) {
+            throw new Error("Seven-menu counselor navigation, integrated Hasil Asesmen, popup labels, or approved white-purple-blue workspace palette is incomplete.");
+          }
+          if (!dashboardUi.includes("dashboard-overview-dashboard") ||
+              !dashboardUi.includes("renderOverviewDashboard") ||
+              !dashboardUi.includes("overview-priority-list") ||
+              !dashboardUi.includes("overview-activity-chart") ||
+              !dashboardUi.includes("overviewInitialLoadStarted") ||
+              !worker.includes("pendingSessionCount:") ||
+              !worker.includes("hasAwarenessHub:")) {
+            throw new Error("Professional Clinical Dashboard metrics, activity, or server aggregates are missing.");
+          }
+          if (!dashboardUi.includes('selected==="adult-record"') ||
+              !dashboardUi.includes("window.openAdultClinicalRecord()") ||
+              !dashboardUi.includes('adultRecord.classList.remove("hidden")') ||
+              !readFileSync("rekam-klinis-dewasa.js", "utf8").includes("window.openAdultClinicalRecord = load")) {
+            throw new Error("Opening the clinical record dashboard section must load the selected client's record.");
+          }
+          if (!worker.includes('consent.aiCloudflareConsent === "setuju"') ||
+              !worker.includes("aiCloudflareConsentNotes") ||
+              !worker.includes("callClinicalAiModel") ||
+              !worker.includes("update_adult_clinical_record") ||
+              !worker.includes("view_adult_clinical_record") ||
+              !worker.includes("ai_processing_blocked_without_cloudflare_consent") ||
+              !worker.includes("serverPhq9Item9") ||
+              !worker.includes("storedPhq9[8]") ||
+              !worker.includes("const sourceDoc = consentDocumentation") ||
+              !worker.includes("const safeAlerts = []") ||
+              !worker.includes("const safeRecommendations = []") ||
+              worker.includes("body.scores") ||
+              worker.includes("body.alerts") ||
+              worker.includes("body.recommendations") ||
+              !worker.includes('source: "server_calculated"') ||
+              !worker.includes("Untuk instrumen lain, jangan menciptakan total, severity, kategori, norma, cut-off atau label klinis.") ||
+              !html.includes('id="clinical-ai-cloudflare-consent-status"') ||
+              html.includes('id="clinical-anthropic-consent"') ||
+              html.includes('id="gemini-ai-consent-checkbox"') ||
+              html.includes("Persetujuan opsional pemrosesan Google Gemini") ||
+              !worker.includes("GEMINI_CLINICAL_USE_RESTRICTED") ||
+              !worker.includes("async function generateAutomaticDeterministicClinicalDraft") ||
+              !worker.includes("buildDeterministicClinicalDraftFromStoredRecord") ||
+              !worker.includes("server_recomputed_from_stored_answers") ||
+              !worker.includes('if (body.action === "save-deterministic-draft")') ||
+              !worker.includes("ctx.waitUntil(generateAutomaticDeterministicClinicalDraft(env, clientId, sessionKey))") ||
+              app.includes("sections: draft.sections") ||
+              !html.includes("data asesmen minimum yang sudah disanitasi") ||
+              (!worker.includes("fallbackUsed: selectedProvider !== requestedProvider") || !worker.includes("invokeApprovedProviderOnce")) ||
+              !app.includes('aiCloudflareConsent: "clinical-ai-cloudflare-consent-status"') ||
+              !app.includes('aiProcessingConsent: false') ||
+              !app.includes("aiCloudflareConsent:")) {
+            throw new Error("Provider-specific consent and server-sourced clinical data safeguards are missing.");
+          }
+          const recordScript = readFileSync("rekam-klinis-dewasa.js", "utf8");
+          if (ids.has("btn-generate-adult-record-ai") ||
+              recordScript.includes('$("btn-generate-adult-record-ai")?.addEventListener') ||
+              recordScript.includes("generateAutomaticDraft()") ||
+              recordScript.includes("/api/ai-clinical-assistant")) {
+            throw new Error("Rekam Klien must remain professional-only and must not expose or invoke AI drafting.");
+          }
+          if (!app.includes("loadClinicalDocumentation") || !app.includes("saveClinicalDocumentation") ||
+              !app.includes("state.clinicalDocumentation") || !app.includes("clinicalRows")) {
+            throw new Error("Clinical documentation persistence or printable report integration is incomplete.");
+          }
+          if (!html.includes("tidak dapat digunakan sebagai penetapan diagnosis") ||
+              !app.includes("consent-2026-12-05-v1") ||
+              !app.includes("signatureDataUrl: compactConsentSignature")) {
+            throw new Error("Adult client informed-consent disclosure, consent version, or electronic signature capture is missing.");
+          }
+          if (app.includes("Psikopatologi Luas & Gangguan Kepribadian Klinis") ||
+              html.includes("Psikopatologi Luas &amp; Gangguan Kepribadian Klinis") ||
+              !app.includes("Check-in Kondisi Psikologis Terkini (Eksploratif)")) {
+            throw new Error("Session 4 must be labelled as a non-diagnostic exploratory check-in, not psychopathology/personality-disorder testing.");
+          }
+          if (!app.includes("loadClinicalAudit") || !worker.includes("appendClinicalAudit") || !html.includes("Persetujuan klien, wali")) {
+            throw new Error("Guardian/child consent documentation or clinical audit trail is incomplete.");
+          }
+          const clinicalRouterStart = worker.indexOf("async function callClinicalAiModel");
+          const clinicalRouterEnd = worker.indexOf("\nasync function claimAiGenerationSlot", clinicalRouterStart);
+          const clinicalRouter = worker.slice(clinicalRouterStart, clinicalRouterEnd);
+          const strictClinicalGate = readFileSync("strict-clinical-ai-gate.js", "utf8");
+          const multiProvider = readFileSync("multi-provider-tri-ai.js", "utf8");
+          if (clinicalRouterStart < 0 || clinicalRouterEnd <= clinicalRouterStart ||
+              !strictClinicalGate.includes("BACKEND_CONSENT_REQUIRED") ||
+              !strictClinicalGate.includes("BACKEND_PII_SANITIZATION_REQUIRED") ||
+              !strictClinicalGate.includes("HMAC_SIGNATURE_INVALID") ||
+              !strictClinicalGate.includes("SESSION_CHECKPOINT_INVALID") ||
+              !strictClinicalGate.includes("CLINICAL_AI_CLINICAL_SCOPE_APPROVED_PROVIDERS") ||
+              !strictClinicalGate.includes("CLINICAL_AI_MEDIA_SCOPE_APPROVED_PROVIDERS") ||
+              !strictClinicalGate.includes("clinicalScopeProviders.has(provider)") ||
+              !strictClinicalGate.includes("mediaScopeProviders.has(provider)") ||
+              !strictClinicalGate.includes("fallbackUsed: false") ||
+              !clinicalRouter.includes('consent.aiCloudflareConsent === "setuju"') ||
+              !clinicalRouter.includes('providerConsentMap[provider] === "setuju"') ||
+              !clinicalRouter.includes("AI_CLINICAL_GROK_APPROVED") ||
+              !clinicalRouter.includes("AI_CLINICAL_GROK_MODEL_VALIDATED") ||
+              !clinicalRouter.includes("AI_CLINICAL_CLOUDFLARE_APPROVED") ||
+              !clinicalRouter.includes("AI_CLINICAL_CLOUDFLARE_MODEL_VALIDATED") ||
+              !clinicalRouter.includes("AI_CLINICAL_QWEN_LICENSE_APPROVED") ||
+              !clinicalRouter.includes("resolveFiveProviderExecutor") ||
+              !clinicalRouter.includes("invokeApprovedProviderOnce") ||
+              !clinicalRouter.includes("humanReviewRequired: true") ||
+              !clinicalRouter.includes("diagnosisFinalized: false") ||
+              !multiProvider.includes("FIVE_AI_PROVIDERS") ||
+              !multiProvider.includes("MULTI_PROVIDER_ROUTING_DISABLED") ||
+              clinicalRouter.includes("callAnthropicClinicalModel(") ||
+              clinicalRouter.includes("callGeminiClinicalModel(")) {
+            throw new Error("Five-provider single-route governance, scope allowlists, consent, HMAC/checkpoint, and no-fallback safeguards are missing.");
+          }
+          if (!worker.includes('env.AI_ENABLED || "false"') ||
+              !worker.includes('env.CLINICAL_GATE_ENABLED || "true"') ||
+              !worker.includes("evaluateStrictClinicalGate") ||
+              !worker.includes("verifyClinicalAiAuditHmac") ||
+              !worker.includes("SESSION_CHECKPOINT_INVALID") ||
+              worker.includes("generativelanguage.googleapis.com") ||
+              !worker.includes("GEMINI_CLINICAL_USE_RESTRICTED")) {
+            throw new Error("Strict clinical AI switches, provider allowlist, HMAC/checkpoint verification, or restricted Gemini clinical route are missing.");
+          }
+          const migrationStart = worker.indexOf("const legacyMigrationKey");
+          const migrationEnd = worker.indexOf("const clients = []", migrationStart);
+          const legacyMigration = worker.slice(migrationStart, migrationEnd);
+          if (!legacyMigration.includes("client_record_submission_backfill") ||
+              !legacyMigration.includes("allowIncomplete:true") ||
+              !legacyMigration.includes("createIfMissing:true")) {
+            throw new Error("Dashboard legacy migration must delegate its aggregate write to the per-client Durable Object.");
+          }
+          const submissionBackfillStart = worker.indexOf('if (body.type === "client_record_submission_backfill")', worker.indexOf("export class ClientAccessLock"));
+          const submissionBackfillEnd = worker.indexOf('if (body.type === "client_record_share_update")', submissionBackfillStart);
+          const submissionBackfill = worker.slice(submissionBackfillStart, submissionBackfillEnd);
+          if (submissionBackfillStart < 0 || submissionBackfillEnd <= submissionBackfillStart ||
+              !submissionBackfill.includes("(isComplete || (body.allowIncomplete === true && !current))") ||
+              !submissionBackfill.includes('savedAt > String(current.savedAt || "")') ||
+              !submissionBackfill.includes("completed:isComplete")) {
+            throw new Error("Serialized legacy backfill must preserve existing sessions and keep incomplete drafts uncompleted.");
+          }
+          const wrangler = readFileSync("wrangler.toml", "utf8");
+          if (!app.includes("/api/client-access/claim") ||
+              !app.includes("X-Client-Device-ID") ||
+              !app.includes("reissueClientShareToken")) {
+            throw new Error("Single-use client link claim, device binding, or counselor reissue flow is missing.");
+          }
+          if (!worker.includes("export class ClientAccessLock") ||
+              !worker.includes('type: "claim"') ||
+              !worker.includes('type: "authorize"') ||
+              !wrangler.includes('name = "CLIENT_ACCESS_LOCKS"') ||
+              !wrangler.includes('new_sqlite_classes = ["ClientAccessLock"]')) {
+            throw new Error("Atomic Durable Object access lock or Wrangler migration configuration is missing.");
+          }
+          if (worker.includes("Batas AI tercapai: maksimal 5 pembuatan draf") ||
+              !worker.includes('body.action === "generate-adult-record"') ||
+              !worker.includes("}, 410);") ||
+              worker.includes("const scoreInput = body.scores")) {
+            throw new Error("AI generation must not impose an application-level five-per-ten-minute quota and must reject the legacy client-score endpoint.");
+          }
+          const lockStart = worker.indexOf("export class ClientAccessLock");
+          if (lockStart < 0) throw new Error("ClientAccessLock source not found.");
+          const lockSource = worker.slice(lockStart)
+            .replace("export class ClientAccessLock", "class ClientAccessLock") +
+            "\nglobalThis.ClientAccessLock = ClientAccessLock;";
+          const lockSandbox = { Response, QUESTIONNAIRE_SESSION_KEYS: Array.from({ length: 25 }, (_, index) => "sesi" + (index + 1)) };
+          runInNewContext(lockSource, lockSandbox);
+          const lockStore = new Map();
+          const txContext = {
+            get: async (key) => lockStore.get(key),
+            put: async (key, value) => { lockStore.set(key, structuredClone(value)); },
+            delete: async (key) => { lockStore.delete(key); }
+          };
+          let transactionQueue = Promise.resolve();
+          const lock = new lockSandbox.ClientAccessLock({
+            storage: {
+              transaction: (callback) => {
+                const task = transactionQueue.then(() => callback(txContext));
+                transactionQueue = task.catch(() => undefined);
+                return task;
+              }
+            }
+          }, {});
+          const questionnaireSessions = Array.from({ length: 25 }, (_, index) => "sesi" + (index + 1));
+          for (let index = 0; index < questionnaireSessions.length; index++) {
+            const sessionKey = questionnaireSessions[index];
+            const submissionHash = "0123456789abcdef"[index % 16].repeat(64);
+            const callSessionLock = async (type, now, writerFence) => {
+              const response = await lock.fetch(new Request("https://client-access-lock/session-lock", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type, sessionKey, submissionHash, now, writerFence })
+              }));
+              return response.json();
+            };
+            const draftStarted = await callSessionLock("client_session_draft_begin", 3000000);
+            const draftEnded = await callSessionLock("client_session_draft_end", 3000001, draftStarted.writerFence);
+            const finalizing = await callSessionLock("client_session_finalize_begin", 3000002);
+            const committed = await callSessionLock("client_session_finalize_commit", 3000003);
+            const lateDraft = await callSessionLock("client_session_draft_begin", 3000004);
+            if (!draftStarted.ok || draftStarted.activeWriters !== 1 || !draftEnded.ok ||
+                draftEnded.activeWriters !== 0 || !finalizing.ok || !committed.ok ||
+                committed.completed !== true || lateDraft.ok || lateDraft.reason !== "completed") {
+              throw new Error("Draft/finalize/commit lock lifecycle failed for " + sessionKey + ".");
+            }
+          }
+          const invalidSessionLock = await lock.fetch(new Request("https://client-access-lock/session-invalid", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "client_session_draft_begin", sessionKey: "sesi26", now: 3000005 })
+          })).then(response => response.json());
+          if (invalidSessionLock.ok || invalidSessionLock.reason !== "invalid_session") {
+            throw new Error("Client session lock must reject keys outside the 25-session catalog.");
+          }
+          // Exercise failure, retry, and concurrency edges of the finalization
+          // state machine using synthetic payload hashes only.
+          const edgeLockStore = new Map();
+          const edgeTxContext = {
+            get: async (key) => edgeLockStore.get(key),
+            put: async (key, value) => { edgeLockStore.set(key, structuredClone(value)); },
+            delete: async (key) => { edgeLockStore.delete(key); }
+          };
+          let edgeTransactionQueue = Promise.resolve();
+          const edgeLock = new lockSandbox.ClientAccessLock({
+            storage: {
+              transaction: (callback) => {
+                const task = edgeTransactionQueue.then(() => callback(edgeTxContext));
+                edgeTransactionQueue = task.catch(() => undefined);
+                return task;
+              }
+            }
+          }, {});
+          const edgeSessionLock = async (type, sessionKey, submissionHash, now, writerFence) => {
+            const response = await edgeLock.fetch(new Request("https://client-access-lock/session-finalization-edge", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type, sessionKey, submissionHash, now, writerFence })
+            }));
+            return response.json();
+          };
+          const hashA = "a".repeat(64);
+          const hashB = "b".repeat(64);
+          const hashC = "c".repeat(64);
+          const firstFinalize = await edgeSessionLock("client_session_finalize_begin", "sesi1", hashA, 4000000);
+          const conflictingFinalize = await edgeSessionLock("client_session_finalize_begin", "sesi1", hashB, 4000001);
+          const draftDuringFinalize = await edgeSessionLock("client_session_draft_begin", "sesi1", hashA, 4000002);
+          const duplicateFinalize = await edgeSessionLock("client_session_finalize_begin", "sesi1", hashA, 4000003);
+          const firstAbort = await edgeSessionLock("client_session_finalize_abort", "sesi1", hashA, 4000004);
+          const finalCommit = await edgeSessionLock("client_session_finalize_commit", "sesi1", hashA, 4000005);
+          const duplicateCommit = await edgeSessionLock("client_session_finalize_commit", "sesi1", hashA, 4000006);
+          const duplicateBeginAfterCommit = await edgeSessionLock("client_session_finalize_begin", "sesi1", hashA, 4000007);
+          const conflictingBeginAfterCommit = await edgeSessionLock("client_session_finalize_begin", "sesi1", hashB, 4000008);
+          const draftAfterCommit = await edgeSessionLock("client_session_draft_begin", "sesi1", hashA, 4000009);
+          if (!firstFinalize.ok || conflictingFinalize.ok || conflictingFinalize.reason !== "finalizing_conflict" ||
+              draftDuringFinalize.ok || draftDuringFinalize.reason !== "finalizing" ||
+              !duplicateFinalize.ok || duplicateFinalize.coalesced !== true || duplicateFinalize.activeFinalizers !== 2 ||
+              !firstAbort.ok || firstAbort.activeFinalizers !== 1 ||
+              !finalCommit.ok || finalCommit.completed !== true ||
+              !duplicateCommit.ok || duplicateCommit.idempotent !== true ||
+              !duplicateBeginAfterCommit.ok || duplicateBeginAfterCommit.idempotent !== true ||
+              conflictingBeginAfterCommit.ok || conflictingBeginAfterCommit.reason !== "completed" ||
+              draftAfterCommit.ok || draftAfterCommit.reason !== "completed") {
+            throw new Error("Finalization must reject conflicting snapshots, coalesce identical retries, and remain idempotent after commit.");
+          }
+          const abortFinalize = await edgeSessionLock("client_session_finalize_begin", "sesi2", hashC, 4100000);
+          const abortRelease = await edgeSessionLock("client_session_finalize_abort", "sesi2", hashC, 4100001);
+          const draftAfterAbort = await edgeSessionLock("client_session_draft_begin", "sesi2", hashC, 4100002);
+          const draftRelease = await edgeSessionLock("client_session_draft_end", "sesi2", hashC, 4100003, draftAfterAbort.writerFence);
+          if (!abortFinalize.ok || !abortRelease.ok || abortRelease.aborted !== true ||
+              !draftAfterAbort.ok || draftAfterAbort.activeWriters !== 1 ||
+              !draftRelease.ok || draftRelease.activeWriters !== 0) {
+            throw new Error("Aborted finalization must release its lease and permit a subsequent draft save.");
+          }
+          const expiredFinalize = await edgeSessionLock("client_session_finalize_begin", "sesi3", hashA, 4200000);
+          const draftAfterExpiredLease = await edgeSessionLock("client_session_draft_begin", "sesi3", hashA, 4216000);
+          if (!expiredFinalize.ok || !draftAfterExpiredLease.ok || draftAfterExpiredLease.activeWriters !== 1) {
+            throw new Error("An expired finalization lease must recover without permanently blocking draft saves.");
+          }
+          const expiredDraftRelease = await edgeSessionLock("client_session_draft_end", "sesi3", hashA, 4216001, draftAfterExpiredLease.writerFence);
+          if (!expiredDraftRelease.ok || expiredDraftRelease.activeWriters !== 0) {
+            throw new Error("Recovered draft writer must release its lock cleanly.");
+          }
+          const rateAttempt = async (now) => {
+            const request = new Request("https://client-access-lock/rate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: "ai_rate_limit", now, maxAttempts: 5, windowMs: 600000 })
+            });
+            const response = await lock.fetch(request);
+            return response.json();
+          };
+          const parallelRateAttempts = await Promise.all(Array.from({ length: 8 }, () => rateAttempt(1000000)));
+          if (parallelRateAttempts.filter(result => result.ok).length !== 5 ||
+              parallelRateAttempts.filter(result => result.reason === "limited").length !== 3) {
+            throw new Error("Concurrent AI rate-limit claims must allow exactly five requests per ten-minute window.");
+          }
+          const nextWindow = await rateAttempt(1600000);
+          if (!nextWindow.ok) throw new Error("AI rate limit must reset after the ten-minute window.");
+          const reportSections = {
+            scoringResult: "A", recommendationDirection: "A2",
+            normAndCutoffInterpretation: "B", protocolValidityEvaluation: "C",
+            crossValidationTriangulation: "D", caseConceptualization: "E",
+            clinicalIssuesAndFollowUp: "F"
+          };
+          const reportLockCall = async (operation) => {
+            const response = await lock.fetch(new Request("https://report-edit-lock/test", {
+              method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(operation)
+            }));
+            return response.json();
+          };
+          const firstReportSave = await reportLockCall({
+            type: "report_edit_save", expectedRevision: 0, sections: reportSections,
+            allowedKeys: Object.keys(reportSections), updatedBy: "synthetic"
+          });
+          const staleReportSave = await reportLockCall({
+            type: "report_edit_save", expectedRevision: 0, sections: reportSections,
+            allowedKeys: Object.keys(reportSections), updatedBy: "synthetic"
+          });
+          if (!firstReportSave.ok || firstReportSave.entry.revision !== 1 || staleReportSave.reason !== "conflict") {
+            throw new Error("Report edits must use an atomic revision check and reject stale concurrent writes.");
+          }
+          const reportQueued = await reportLockCall({
+            type: "report_edit_transition", action: "queue_review", expectedStatus: "submitted",
+            nextStatus: "pending_review", transitionedAt: new Date().toISOString(), updatedBy: "synthetic"
+          });
+          const reportStarted = await reportLockCall({
+            type: "report_edit_transition", action: "start_review", expectedStatus: "pending_review",
+            nextStatus: "in_review", transitionedAt: new Date().toISOString(), updatedBy: "synthetic"
+          });
+          if (!reportQueued.ok || !reportStarted.ok) {
+            throw new Error("Report finalization simulation must enter the explicit examiner-review lifecycle first.");
+          }
+          const reportFinalized = await reportLockCall({ type: "report_edit_finalize", expectedRevision: 1 });
+          const blockedFinalEdit = await reportLockCall({
+            type: "report_edit_save", expectedRevision: 1, sections: reportSections,
+            allowedKeys: Object.keys(reportSections), updatedBy: "synthetic"
+          });
+          if (!reportFinalized.ok || blockedFinalEdit.reason !== "final_locked") {
+            throw new Error("Final reports must be locked atomically against later content edits.");
+          }
+          await reportLockCall({ type: "report_edit_reopen" });
+          const reportRevisionAfterReopen = await reportLockCall({
+            type: "report_edit_save", expectedRevision: 1, sections: reportSections,
+            allowedKeys: Object.keys(reportSections), updatedBy: "synthetic"
+          });
+          if (!reportRevisionAfterReopen.ok || reportRevisionAfterReopen.entry.revision !== 2) {
+            throw new Error("Reopening a final report must permit a new tracked revision.");
+          }
+          if (!worker.includes("async function loginRateOperation") ||
+              !worker.includes('body.type === "login_rate_attempt"') ||
+              !worker.includes('body.type === "login_rate_reset"') ||
+              worker.includes("async function isLoginRateLimited") ||
+              worker.includes("async function recordLoginFailure") ||
+              !worker.includes("safeEqual(password, String(env.COUNSELOR_PASSWORD))")) {
+            throw new Error("Counselor login must use atomic IP-based rate limiting and constant-time credential comparison.");
+          }
+          const loginAttempt = async (now) => {
+            const request = new Request("https://client-access-lock/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type: "login_rate_attempt", now, maxAttempts: 8, windowMs: 900000 })
+            });
+            const response = await lock.fetch(request);
+            return response.json();
+          };
+          const parallelLoginAttempts = await Promise.all(Array.from({ length: 12 }, () => loginAttempt(2000000)));
+          if (parallelLoginAttempts.filter(result => result.ok).length !== 8 ||
+              parallelLoginAttempts.filter(result => result.reason === "limited").length !== 4) {
+            throw new Error("Concurrent login requests must allow at most eight attempts per fifteen-minute window.");
+          }
+          const resetResponse = await lock.fetch(new Request("https://client-access-lock/login-reset", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "login_rate_reset" })
+          }));
+          if (!(await resetResponse.json()).reset || !(await loginAttempt(2000001)).ok) {
+            throw new Error("Successful counselor login must reset the atomic login rate limit.");
+          }
+          if (!worker.includes("function validateSessionSubmission") ||
+              !worker.includes("if (completed)") ||
+              !wrangler.includes('crons = ["*/5 * * * *"]')) {
+            throw new Error("Server-side completion validation or scheduled journal reminder dispatch is missing.");
+          }
+          const validatorStart = worker.indexOf("function validateSessionSubmission");
+          const validatorEnd = worker.indexOf("async function handleSaveClientProgress", validatorStart);
+          if (validatorStart < 0 || validatorEnd <= validatorStart) throw new Error("Session validator source not found.");
+          const validatorSandbox = {};
+          runInNewContext(worker.slice(validatorStart, validatorEnd) + "\nglobalThis.validateSessionSubmission = validateSessionSubmission;", validatorSandbox);
+          const sessionSchemas = {
+            sesi1: { "DERS-16": [16, 1, 5], "LEC-5": [17, 0, 5], "PCL-5": [20, 0, 4] },
+            sesi2: { "ACES": [10, 0, 1], "POLA-ASUH": [10, 0, 3, "dual"], "BULLYING": [5, 0, 3] },
+            sesi3: { "PANAS-20": [20, 1, 5], "WHO-5": [5, 0, 5], "PHQ-9": [9, 0, 3], "GAD-7": [7, 0, 3], "DASS-21": [21, 0, 3], "WHODAS-2-12": [12, 0, 4] },
+            sesi4: { "KONDISI-TERKINI-25": [25, 0, 3] },
+            sesi5: { "EKSPLORASI-AFEK-15": [15, 0, 3] },
+            sesi6: { "EKSPLORASI-MOOD-16": [16, 0, 3] },
+            sesi7: { "EKSPLORASI-TEMPERAMEN-15": [15, 0, 3] },
+            sesi8: { "EKSPLORASI-KEPRIBADIAN-15": [15, 0, 3] },
+            sesi9: { "EKSPLORASI-RELASI-15": [15, 0, 3] },
+            sesi10: { "EKSPLORASI-DUKUNGAN-16": [16, 0, 3] },
+            sesi11: { "EKSPLORASI-INTERPERSONAL-16": [16, 0, 3] },
+            sesi12: { "EKSPLORASI-KELUARGA-16": [16, 0, 3] },
+            sesi13: { "EKSPLORASI-RENCANA-DUKUNGAN-16": [16, 0, 3] },
+            sesi14: {
+              "PK-KKI-01": [20, 1, 5], "PK-KK-02": [20, 1, 5], "PK-KD-03": [20, 1, 5],
+              "PK-AK-04": [20, 1, 5], "PK-HKI-05": [20, 1, 5], "PK-PIR-06": [20, 1, 5], "PK-KKD-07": [20, 1, 5]
+            },
+            sesi15: { "EKSPLORASI-RELASI-SEKSUAL-28": [28, 0, 4] },
+            sesi16: {
+              "KOG-MK-01": [20, 1, 5], "KOG-PS-02": [20, 1, 5], "KOG-KI-03": [20, 1, 5],
+              "KOG-FK-04": [20, 1, 5], "KOG-PP-05": [20, 1, 5], "KOG-PPN-06": [20, 1, 5],
+              "KOG-PL-07": [20, 1, 5], "KOG-PM-08": [20, 1, 5], "KOG-MT-09": [20, 1, 5],
+              "KOG-BK-10": [20, 1, 5], "KOG-PA-11": [20, 1, 5], "KOG-DK-12": [20, 1, 5],
+              "KOG-RK-13": [20, 1, 5], "KOG-PK-14": [20, 1, 5], "KOG-PR-15": [20, 1, 5],
+              "PREF-KEPRIBADIAN-32": [32, 1, 5], "IPIP-BIG5-50-ID": [50, 1, 5],
+              "EKSPLORASI-ENAM-DIMENSI-36": [36, 1, 5], "EKSPLORASI-KEKUATAN-KARAKTER-24": [24, 1, 5]
+            },
+            sesi17: { "S17-EI-01": [20, 1, 5], "S17-EMP-02": [20, 1, 5], "S17-PS-03": [20, 1, 5], "S17-AM-04": [20, 1, 5] },
+            sesi18: {
+              "S18-DMA-01": [25, 1, 5], "S18-CSA-02": [25, 1, 5], "S18-PRA-03": [25, 1, 5],
+              "S18-AA-04": [25, 1, 5], "S18-PBA-05": [25, 1, 5], "S18-ISPA-06": [30, 1, 5],
+              "S18-CRA-07": [25, 1, 5]
+            },
+            sesi19: { "IPTP-24": [24, 0, 4] },
+            sesi20: { "DKA-24": [24, 0, 4] },
+            sesi21: { "FAKP-24": [24, 0, 4] },
+            sesi22: { "PMNT-24": [24, 0, 4] },
+            sesi23: { "KSD-24": [24, 0, 4] },
+            sesi24: { "KSM-24": [24, 1, 5] }
+          };
+          for (const [session, instruments] of Object.entries(sessionSchemas)) {
+            const answers = {};
+            for (const [id, schema] of Object.entries(instruments)) {
+              answers[id] = schema[3] === "dual"
+                ? Array.from({ length: schema[0] }, () => ({ ibu: schema[1], ayah: schema[1] }))
+                : Array(schema[0]).fill(schema[1]);
+            }
+            const submission = { answers, bullyingContextAnswers: ["", "", "", ""] };
+            const valid = validatorSandbox.validateSessionSubmission(session, submission, true);
+            if (!valid.ok) throw new Error("Valid full submission rejected for " + session + ": " + valid.message);
+            const invalid = structuredClone(submission);
+            const firstInstrument = Object.keys(instruments)[0];
+            if (instruments[firstInstrument][3] === "dual") invalid.answers[firstInstrument][0].ibu = 99;
+            else invalid.answers[firstInstrument][0] = 99;
+            if (validatorSandbox.validateSessionSubmission(session, invalid, true).ok) {
+              throw new Error("Out-of-range answer accepted for " + session + ".");
+            }
+            const incomplete = structuredClone(submission);
+            delete incomplete.answers[Object.keys(instruments).at(-1)];
+            if (validatorSandbox.validateSessionSubmission(session, incomplete, true).ok) {
+              throw new Error("Missing instrument accepted for " + session + ".");
+            }
+          }
+          const instrumentSandbox = { window: {} };
+          runInNewContext(readFileSync("instruments.js", "utf8") + "\n" + readFileSync("communication-instruments.js", "utf8") + "\n" + readFileSync("cognitive-instruments.js", "utf8") + "\n" + readFileSync("session16-personality-instruments.js", "utf8") + "\n" + readFileSync("mbti-instrument.js", "utf8") + "\n" + readFileSync("session17-soft-skills-instruments.js", "utf8") + "\n" + readFileSync("session18-self-protection-instruments.js", "utf8") + "\n" + readFileSync("session19-sleep-recovery-instruments.js", "utf8") + "\n" + readFileSync("session20-grief-adaptation-instruments.js", "utf8") + "\n" + readFileSync("session21-academic-occupational-instruments.js", "utf8") + "\n" + readFileSync("session22-meaning-values-purpose-instruments.js", "utf8") + "\n" + readFileSync("session23-digital-wellbeing-instruments.js", "utf8") + "\n" + readFileSync("session24-social-welfare-instruments.js", "utf8") + "\nglobalThis.instrumentCatalog = INSTRUMENTS;", instrumentSandbox);
+          const standaloneMbti = instrumentSandbox.instrumentCatalog["MBTI-40-ID"];
+          if (!standaloneMbti || standaloneMbti.items.length !== 40 || standaloneMbti.session16 !== false || standaloneMbti.standaloneModule !== true) {
+            throw new Error("MBTI 40-item instrument must be standalone in Menu 6 and excluded from Session 16.");
+          }
+          for (const [session, instruments] of Object.entries(sessionSchemas)) {
+            for (const [id, schema] of Object.entries(instruments)) {
+              const instrument = instrumentSandbox.instrumentCatalog[id];
+              if (!instrument || !Array.isArray(instrument.items) || instrument.items.length !== schema[0]) {
+                throw new Error("Frontend item count differs from server validation for " + id + ".");
+              }
+              const values = Array.isArray(instrument.scale) ? instrument.scale.map(item => item.value) : [];
+              const expectedMin = schema[1];
+              const expectedMax = schema[2];
+              if (!values.length || Math.min(...values) !== expectedMin || Math.max(...values) !== expectedMax) {
+                throw new Error("Frontend response scale differs from server validation for " + id + ".");
+              }
+            }
+          }
+          if (!app.includes('scores["PHQ-9"] && scores["PHQ-9"].item9 >= 1') ||
+              !app.includes("Respons item ini tidak menetapkan tingkat risiko dengan sendirinya")) {
+            throw new Error("PHQ-9 item 9 must produce direct safety follow-up without automatic risk classification.");
+          }
+          const assetsIgnore = readFileSync(".assetsignore", "utf8");
+          if (!assetsIgnore.includes("docs/") || !assetsIgnore.includes("*.md")) {
+            throw new Error("Internal Markdown documentation must be excluded from public static assets.");
+          }
+          if (!assetsIgnore.includes("package.json") || !assetsIgnore.includes("package-lock.json")) {
+            throw new Error("Temporary Wrangler npm installation manifests must be excluded from public static assets.");
+          }
+          console.log("Validated " + refs.length + " DOM references, " + localAssets.length + " assets, " + requiredRoutes.length + " API routes, single-use device-bound links, consent documentation, and clinical audit trail.");
+          NODE
+  deploy:
+    name: Deploy to Cloudflare Workers
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.validate.outputs.deploy_required == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Check Cloudflare deployment credentials
+        id: credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify Cloudflare API token and account access
+        id: cloudflare_auth
+        if: steps.credentials.outputs.configured == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+        shell: bash
+        run: bash .github/scripts/verify-cloudflare-token.sh
+      - name: Deploy Worker and static assets
+        if: steps.credentials.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ env.CF_API_TOKEN_NORMALIZED }}
+          accountId: ce93322c6516395f79966d951d57ab99
+          command: deploy
+          wranglerVersion: "4.171.0"
+      - name: Fail when production deployment credentials are missing
+        if: steps.credentials.outputs.configured != 'true'
+        run: |
+          echo "::error::Production deployment cannot be verified because the CLOUDFLARE_API_TOKEN secret is missing."
+          exit 1
+      - name: Verify production domain serves the deployed responsive UI
+        if: steps.credentials.outputs.configured == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rc=$?; echo "::error::Production smoke verification failed (exit ${rc}): ${BASH_COMMAND}" >&2; exit "$rc"' ERR
+          set -x
+          base="https://asesmenklinis.my.id"
+          wait_for_api_release() {
+            local host="$1" expected="$2" label="$3" body=""
+            for attempt in $(seq 1 90); do
+              body="$(curl --silent --show-error --location --max-time 10 "$host/api/version?_deploy=${GITHUB_SHA}-${attempt}" || true)"
+              if python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d.get("ok") is True and d.get("version") == sys.argv[2]' "$body" "$expected" >/dev/null 2>&1; then
+                printf '%s' "$body"
+                echo "Verified ${label} API release ${expected} on attempt ${attempt}." >&2
+                return 0
+              fi
+              sleep 2
+            done
+            echo "::error::${label} did not expose API release ${expected} after 90 propagation checks."
+            echo "Last API response: ${body}"
+            return 1
+          }
+          wait_for_page_content() {
+            local url="$1" expected="$2" label="$3" body=""
+            for attempt in $(seq 1 30); do
+              body="$(curl --silent --show-error --fail --location --max-time 15 "${url}?_deploy=${GITHUB_SHA}-${attempt}" || true)"
+              if grep -Fq "$expected" <<< "$body"; then
+                printf '%s' "$body"
+                echo "Verified ${label} on propagation attempt ${attempt}." >&2
+                return 0
+              fi
+              sleep 2
+            done
+            echo "::error::${label} did not expose expected content after 30 propagation checks: ${expected}"
+            return 1
+          }
+          html="$(wait_for_page_content "$base/" 'psych-tools-workflow-htp-v3.js?v=20261222-hasil-terpadu-v1' 'apex HTML with the current questionnaire pause UI release')"
+          grep -Fq 'clinical-workspace-clean.css?v=20261216-clean-shell-v1' <<< "$html"
+          grep -Fq 'ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' <<< "$html"
+          grep -Fq 'ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' <<< "$html"
+          api_version="$(wait_for_api_release "$base" "1.44" "apex domain")"
+          drawing_html="$(wait_for_page_content "$base/sesi-menggambar.html" 'Unggah hasil gambar HTP (satu paket)' 'Sesi Menggambar client form')"
+          grep -Fq 'photo-htp' <<< "$drawing_html"
+          grep -Fq 'drawing-session-client-v7.js' <<< "$drawing_html"
+          drawing_client="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/drawing-session-client-v7.js")"
+          grep -Fq 'drawing-ai-consent-2026-12-v9' <<< "$drawing_client"
+          grep -Fq 'xAI Grok menerima draf teks dan jawaban PDI (tanpa foto)' <<< "$drawing_client"
+          grep -Fq 'const PHOTO_KINDS=["htp"]' <<< "$drawing_client"
+          drawing_session_status="$(curl --silent --show-error --location --max-time 15 -o /tmp/drawing-session-response.json -w '%{http_code}' "$base/api/drawing/session?token=invalid")"
+          test "$drawing_session_status" = "401"
+          drawing_results_status="$(curl --silent --show-error --location --max-time 15 -o /tmp/drawing-results-response.json -w '%{http_code}' "$base/api/drawing/results?clientId=DEPLOY-SMOKE")"
+          test "$drawing_results_status" = "403"
+          drawing_permissions_status="$(curl --silent --show-error --location --max-time 15 -o /tmp/drawing-permissions-response.json -w '%{http_code}' "$base/api/drawing/permissions")"
+          test "$drawing_permissions_status" = "401"
+          www_html="$(wait_for_page_content "https://www.asesmenklinis.my.id/" 'psych-tools-workflow-htp-v3.js?v=20261222-hasil-terpadu-v1' 'www HTML with the current questionnaire pause UI release')"
+          grep -Fq 'clinical-workspace-clean.css?v=20261216-clean-shell-v1' <<< "$www_html"
+          grep -Fq 'ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' <<< "$www_html"
+          grep -Fq 'ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' <<< "$www_html"
+          grep -Fq 'dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3' <<< "$www_html"
+          grep -Fq 'dashboard-recovery.js?v=20261216-landscape-nav-fix-v8-journal-relocation' <<< "$www_html"
+          grep -Fq 'counselor-login-glass.css?v=20261216-ruangteduh-v1' <<< "$html"
+          grep -Fq 'counselor-login-glass.css?v=20261216-ruangteduh-v1' <<< "$www_html"
+          login_glass_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/counselor-login-glass.css?v=20261216-ruangteduh-v1")"
+          grep -Fq 'grid-template-columns:minmax(0,1fr) minmax(0,1fr)' <<< "$login_glass_css"
+          grep -Fq '.rt-brand-panel' <<< "$login_glass_css"
+          grep -Fq 'RuangTeduh' <<< "$html"
+          grep -Fq 'Ruang tenang untuk bercerita dan menjaga dirimu.' <<< "$html"
+          clean_workspace_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/clinical-workspace-clean.css?v=20261216-clean-shell-v1")"
+          grep -Fq -- '--ak-shell-sidebar:256px' <<< "$clean_workspace_css"
+          grep -Fq 'orientation:landscape' <<< "$clean_workspace_css"
+          grep -Fq 'width:calc(100% - var(--ak-shell-sidebar))' <<< "$clean_workspace_css"
+          grep -Fq 'position:fixed!important; inset:0 auto 0 0!important' <<< "$clean_workspace_css"
+          grep -Fq 'translateX(-105%)' <<< "$clean_workspace_css"
+          grep -Fq 'env(safe-area-inset-top)' <<< "$clean_workspace_css"
+          illustration="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/assets/counseling-illustration.svg")"
+          grep -Fq 'Ilustrasi konseling klinis' <<< "$illustration"
+          www_login_glass_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "https://www.asesmenklinis.my.id/counselor-login-glass.css?v=20261216-ruangteduh-v1")"
+          grep -Fq 'grid-template-columns:minmax(0,1fr) minmax(0,1fr)' <<< "$www_login_glass_css"
+          if grep -Fq '<button id="btn-cancel-pin"' <<< "$html"; then echo "::error::Obsolete login clear button is still present"; exit 1; fi
+          if grep -Fq '<button id="btn-cancel-pin"' <<< "$www_html"; then echo "::error::Obsolete login clear button is still present on www"; exit 1; fi
+          www_api_version="$(wait_for_api_release "https://www.asesmenklinis.my.id" "1.44" "www domain")"
+          grep -Fq 'assistant-floating.css?v=20261222-hasil-terpadu-v1' <<< "$html"
+          grep -Fq 'questionnaire-ui.css?v=20261213-responsive-v1' <<< "$html"
+          grep -Fq 'Ruang tenang untuk bercerita dan menjaga dirimu.' <<< "$html"
+          grep -Fq 'placeholder="User"' <<< "$html"
+          if grep -Fq '© 2026 Asesmen Klinis App' <<< "$html"; then echo "::error::Legacy login footer is still present"; exit 1; fi
+          grep -Fq 'psych-tools-workflow-htp-v3.js?v=20261222-hasil-terpadu-v1' <<< "$html"
+          if grep -Fq 'mbti-instrument.js?v=menu6-mbti40-v4' <<< "$html"; then echo "::error::MBTI must load only on the standalone Menu 6 page, not the main counselor shell"; exit 1; fi
+          workflow_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/psych-tools-workflow-htp-v3.js")"
+          grep -Fq 'module:"personality-mbti40"' <<< "$workflow_js"
+          grep -Fq 'module:"personality-big5"' <<< "$workflow_js"
+          grep -Fq 'module:"personality-hexaco"' <<< "$workflow_js"
+          grep -Fq 'module:"personality-via"' <<< "$workflow_js"
+          grep -Fq 'module:"personality-attachment"' <<< "$workflow_js"
+          grep -Fq 'module:"personality-love-language"' <<< "$workflow_js"
+          grep -Fq 'module:"personality-disc"' <<< "$workflow_js"
+          grep -Fq 'createAndCopyQuestionnaireLink(item.module, true)' <<< "$workflow_js"
+          ! grep -Fq 'psych-tools-share-journal' <<< "$workflow_js"
+          ! grep -Fq '5. Jurnaling Klien' <<< "$workflow_js"
+          grep -Fq '5. Kepribadian, Preferensi & Pola Relasi' <<< "$workflow_js"
+          grep -Fq 'psych-tools-questionnaire-card' <<< "$workflow_js"
+          grep -Fq 'Katalog memuat 25 sesi kuesioner; Sesi 1–24 dapat dibagikan melalui tautan khusus klien; Sesi 25 dikeluarkan dari pengisian klien.' <<< "$workflow_js"
+          grep -Fq 'createAndCopyQuestionnaireLink(item.key, true)' <<< "$workflow_js"
+          grep -Fq 'Pengisian umum Sesi 1–25 dan penerbitan tautan sedang dijeda (HTTP 410).' <<< "$workflow_js"
+          grep -Fq 'K1 dan K2 tersedia pada bagian Khusus HIV & Psikososial HIV' <<< "$workflow_js"
+          if grep -Eq 'Kuesioner Khusus|data-special-questionnaire|Aktifkan Izin & Buat Tautan|LGBTQ\\+ dan HIV Awareness|Penelitian HIV, IMS, dan Sikap Sosial' <<< "$workflow_js"; then
+            echo 'Retired special questionnaire UI is still present in production assets.'
+            exit 1
+          fi
+          grep -Fq '2[0-5]' <<< "$workflow_js"
+          grep -Fq 'KSD-24' <<< "$workflow_js"
+          grep -Fq 'KSM-24' <<< "$workflow_js"
+          grep -Fq 'Tautan kuesioner terikat pada ID klien dan sesi yang dipilih.' <<< "$workflow_js"
+          journal_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/client-journaling-v20261210.js")"
+          grep -Fq 'createAndCopyShareLink' <<< "$journal_js"
+          grep -Fq 'navigator.serviceWorker.register("/jurnal/sw.js"' <<< "$journal_js"
+          if grep -Fq 'Privasi dilindungi.' <<< "$html"; then echo "::error::Legacy login footer is still present"; exit 1; fi
+          app_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/app-v20261210.js?v=20261222-hasil-terpadu-v1")"
+          instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/instruments.js?v=20261215-sesi25-explicit-skip-v2")"
+          communication_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/communication-instruments.js?v=20261212-sesi16-v1")"
+          cognitive_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/cognitive-instruments.js?v=20261212-sesi16-v1")"
+          personality_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session16-personality-instruments.js?v=20261212-sesi16-personality-v1")"
+          mbti_instrument_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/mbti-instrument.js?v=menu6-mbti40-v4")"
+          personality_page_html="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/personality.html?_deploy=${GITHUB_SHA}")"
+          grep -Fq 'mbti-instrument.js?v=menu6-mbti40-v4' <<< "$personality_page_html"
+          grep -Fq 'personality-client.js?v=menu6-mbti40-v4' <<< "$personality_page_html"
+          personality_client_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/personality-client.js?v=menu6-mbti40-v4")"
+          grep -Fq 'signatureDrawn=true' <<< "$personality_client_js"
+          personality_assessment_html="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/personality-assessment.html?_deploy=${GITHUB_SHA}")"
+          personality_assessments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/personality-assessments.js?v=menu6-assessments-v1")"
+          personality_assessment_client_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/personality-assessment-client.js?v=menu6-assessments-v2")"
+          grep -Fq 'personality-assessments.js?v=menu6-assessments-v1' <<< "$personality_assessment_html"
+          grep -Fq 'personality-assessment-client.js?v=menu6-assessments-v2' <<< "$personality_assessment_html"
+          grep -Fq 'bukan diagnosis' <<< "$personality_assessment_html"
+          grep -Fq 'Big Five — Eksplorasi Lima Dimensi' <<< "$personality_assessments_js"
+          grep -Fq 'Pemetaan 24 Kekuatan Karakter' <<< "$personality_assessments_js"
+          grep -Fq '/api/personality-submission' <<< "$personality_assessment_client_js"
+          counselor_guide_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session16-counselor-guide.js?v=20261212-sesi16-guide-v1")"
+          session17_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session17-soft-skills-instruments.js?v=20261212-sesi17-v1")"
+          session18_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session18-self-protection-instruments.js?v=20261212-sesi18-v1")"
+          session19_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session19-sleep-recovery-instruments.js?v=20261212-sesi19-v1")"
+          session20_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session20-grief-adaptation-instruments.js?v=20261212-sesi20-v1")"
+          session21_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session21-academic-occupational-instruments.js?v=20261212-sesi21-v1")"
+          session22_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session22-meaning-values-purpose-instruments.js?v=20261213-sesi22-v1")"
+          session23_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session23-digital-wellbeing-instruments.js?v=20261213-sesi23-v1")"
+          session24_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session24-social-welfare-instruments.js?v=20261213-sesi24-v1")"
+          session25_trauma_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session25-trauma-instruments.js?v=20261215-sesi25-explicit-skip-v2")"
+          session25_clinical_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session25-clinical-instruments.js?v=20261215-sesi25-ssct60-v1")"
+          session25_instruments_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/session25-narrative-exploration.js?v=20261214-sesi25-v2")"
+          printf '%s' "$app_js" > /tmp/production-app.js
+          printf '%s' "$instruments_js" > /tmp/production-instruments.js
+          printf '%s' "$communication_instruments_js" > /tmp/production-communication-instruments.js
+          printf '%s' "$cognitive_instruments_js" > /tmp/production-cognitive-instruments.js
+          printf '%s' "$personality_instruments_js" > /tmp/production-personality-instruments.js
+          printf '%s' "$mbti_instrument_js" > /tmp/production-mbti-instrument.js
+          printf '%s' "$counselor_guide_js" > /tmp/production-session16-counselor-guide.js
+          printf '%s' "$session17_instruments_js" > /tmp/production-session17-instruments.js
+          printf '%s' "$session18_instruments_js" > /tmp/production-session18-instruments.js
+          printf '%s' "$session19_instruments_js" > /tmp/production-session19-instruments.js
+          printf '%s' "$session20_instruments_js" > /tmp/production-session20-instruments.js
+          printf '%s' "$session21_instruments_js" > /tmp/production-session21-instruments.js
+          printf '%s' "$session22_instruments_js" > /tmp/production-session22-instruments.js
+          printf '%s' "$session23_instruments_js" > /tmp/production-session23-instruments.js
+          printf '%s' "$session24_instruments_js" > /tmp/production-session24-instruments.js
+          printf '%s' "$session25_trauma_js" > /tmp/production-session25-trauma-instruments.js
+          printf '%s' "$session25_clinical_js" > /tmp/production-session25-clinical-instruments.js
+          printf '%s' "$session25_instruments_js" > /tmp/production-session25-instruments.js
+          node <<'NODE'
+          const fs = require("node:fs");
+          const vm = require("node:vm");
+          const appSource = fs.readFileSync("/tmp/production-app.js", "utf8");
+          const instrumentSource = fs.readFileSync("/tmp/production-instruments.js", "utf8");
+          const communicationInstrumentSource = fs.readFileSync("/tmp/production-communication-instruments.js", "utf8");
+          const cognitiveInstrumentSource = fs.readFileSync("/tmp/production-cognitive-instruments.js", "utf8");
+          const personalityInstrumentSource = fs.readFileSync("/tmp/production-personality-instruments.js", "utf8");
+          const mbtiInstrumentSource = fs.readFileSync("/tmp/production-mbti-instrument.js", "utf8");
+          const session17InstrumentSource = fs.readFileSync("/tmp/production-session17-instruments.js", "utf8");
+          const session18InstrumentSource = fs.readFileSync("/tmp/production-session18-instruments.js", "utf8");
+          const session19InstrumentSource = fs.readFileSync("/tmp/production-session19-instruments.js", "utf8");
+          const session20InstrumentSource = fs.readFileSync("/tmp/production-session20-instruments.js", "utf8");
+          const session21InstrumentSource = fs.readFileSync("/tmp/production-session21-instruments.js", "utf8");
+          const session22InstrumentSource = fs.readFileSync("/tmp/production-session22-instruments.js", "utf8");
+          const session23InstrumentSource = fs.readFileSync("/tmp/production-session23-instruments.js", "utf8");
+          const session24InstrumentSource = fs.readFileSync("/tmp/production-session24-instruments.js", "utf8");
+          const session25TraumaInstrumentSource = fs.readFileSync("/tmp/production-session25-trauma-instruments.js", "utf8");
+          const session25ClinicalInstrumentSource = fs.readFileSync("/tmp/production-session25-clinical-instruments.js", "utf8");
+          const session25InstrumentSource = fs.readFileSync("/tmp/production-session25-instruments.js", "utf8");
+          const start = appSource.indexOf("const SESSION_CONFIG = {");
+          const end = appSource.indexOf("\n};", start);
+          if (start < 0 || end < 0) throw new Error("Production session map is missing.");
+          const configSandbox = {};
+          vm.runInNewContext(appSource.slice(start, end + 3) + "\nglobalThis.__config = SESSION_CONFIG;", configSandbox);
+          const instrumentSandbox = { window: {} };
+          vm.runInNewContext(instrumentSource + "\n" + communicationInstrumentSource + "\n" + cognitiveInstrumentSource + "\n" + personalityInstrumentSource + "\n" + mbtiInstrumentSource + "\n" + session17InstrumentSource + "\n" + session18InstrumentSource + "\n" + session19InstrumentSource + "\n" + session20InstrumentSource + "\n" + session21InstrumentSource + "\n" + session22InstrumentSource + "\n" + session23InstrumentSource + "\n" + session24InstrumentSource + "\n" + session25TraumaInstrumentSource + "\n" + session25ClinicalInstrumentSource + "\n" + session25InstrumentSource + "\nglobalThis.__catalog = INSTRUMENTS;", instrumentSandbox);
+          const sessionConfig = configSandbox.__config;
+          const catalog = instrumentSandbox.__catalog;
+          const mbti40 = catalog["MBTI-40-ID"];
+          if (!mbti40 || !Array.isArray(mbti40.items) || mbti40.items.length !== 40 ||
+              !mbti40.items[38].includes("Ketika sebuah proyek sudah berjalan") ||
+              !mbti40.items[38].includes("Mengarahkannya menuju penyelesaian yang rapi dan terukur.")) {
+            throw new Error("MBTI-40 must preserve all 40 items and match the supplied PDF wording at item 39.");
+          }
+          const mbtiTieAnswers = Array(40).fill(1);
+          mbtiTieAnswers.splice(0, 10, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2);
+          const mbtiTieResult = mbti40.score(mbtiTieAnswers);
+          if (!mbtiTieResult || !mbtiTieResult.requiresCounselorReview || !mbtiTieResult.provisional ||
+              !mbtiTieResult.dimensions[0].tied || mbtiTieResult.dimensions[0].tieItemNumber !== 1) {
+            throw new Error("MBTI 5–5 scores must remain provisional and request counselor clarification.");
+          }
+          const keys = Object.keys(sessionConfig);
+          if (keys.length !== 25 || keys.some((key, index) => key !== "sesi" + (index + 1))) {
+            throw new Error("The 25-session code catalog must retain its required order; runtime intake remains separately gated.");
+          }
+          const seenIds = new Set();
+          let instrumentCount = 0;
+          let promptCount = 0;
+          for (const key of keys) {
+            const config = sessionConfig[key];
+            if (!config || !Array.isArray(config.instruments) || !config.instruments.length) {
+              throw new Error(key + " has no configured instruments.");
+            }
+            for (const id of config.instruments) {
+              if (seenIds.has(id)) throw new Error("Instrument " + id + " is assigned to multiple sessions.");
+              seenIds.add(id);
+              instrumentCount++;
+              const instrument = catalog[id];
+              if (!instrument || !instrument.title || !instrument.clientInstruction ||
+                  !Array.isArray(instrument.items) || !instrument.items.length ||
+                  !Array.isArray(instrument.scale) || instrument.scale.length < 2) {
+                throw new Error(key + " has an incomplete instrument: " + id);
+              }
+              const seenWithinInstrument = new Set();
+              for (const item of instrument.items) {
+                const prompt = String(item).normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("id-ID");
+                if (!prompt || seenWithinInstrument.has(prompt)) {
+                  throw new Error("Blank or repeated question text found within " + key + "/" + id + ": " + prompt);
+                }
+                seenWithinInstrument.add(prompt);
+                promptCount++;
+              }
+            }
+          }
+          if (instrumentCount !== 73 || promptCount !== 1572) {
+            throw new Error("Production bank mismatch: expected 73 instruments and 1572 prompts; got " +
+              instrumentCount + " and " + promptCount + ".");
+          }
+          console.log("Production respondent bank verified: 25 ordered sessions, 73 instruments, 1572 prompts.");
+          NODE
+          grep -Fq 'installAsesmenAppBackNavigation' <<< "$app_js"
+          grep -Fq 'markCounselorNotificationRead' <<< "$app_js"
+          grep -Fq '/api/client-register' <<< "$app_js"
+          grep -Fq 'Siap dibagikan' <<< "$app_js"
+          grep -Fq 'SESSION_KEYS.indexOf(sessionKey) === -1' <<< "$app_js"
+          grep -Fq 'KONDISI-TERKINI-25' <<< "$app_js"
+          grep -Fq 'url.searchParams.set("session", expectedSessionKey)' <<< "$app_js"
+          grep -Fq 'resolved.sessionKey !== expectedSessionKey' <<< "$app_js"
+          grep -Fq 'Reassert the signed invite after any server-record hydration' <<< "$app_js"
+          grep -Fq 'var linkedSession = state.questionnaireCode' <<< "$app_js"
+          grep -Fq 'Reassert the signed invite after any server-record hydration' <<< "$app_js"
+          grep -Fq 'var linkedSession = state.questionnaireCode' <<< "$app_js"
+          grep -Fq 'instruments.js?v=20261215-sesi25-explicit-skip-v2' <<< "$html"
+          grep -Fq 'communication-instruments.js?v=20261212-sesi16-v1' <<< "$html"
+          grep -Fq 'cognitive-instruments.js?v=20261212-sesi16-v1' <<< "$html"
+          grep -Fq 'session16-personality-instruments.js?v=20261212-sesi16-personality-v1' <<< "$html"
+          grep -Fq 'mbti-instrument.js?v=menu6-mbti40-v4' <<< "$personality_page_html"
+          grep -Fq 'session16-counselor-guide.js?v=20261212-sesi16-guide-v1' <<< "$html"
+          grep -Fq 'session17-soft-skills-instruments.js?v=20261212-sesi17-v1' <<< "$html"
+          grep -Fq 'session18-self-protection-instruments.js?v=20261212-sesi18-v1' <<< "$html"
+          # Sesi 1–25 remain an isolated catalog; general questionnaire link issuance is paused by the Worker gate.
+          grep -Fq 'session19-sleep-recovery-instruments.js?v=20261212-sesi19-v1' <<< "$html"
+          grep -Fq 'session20-grief-adaptation-instruments.js?v=20261212-sesi20-v1' <<< "$html"
+          grep -Fq 'session21-academic-occupational-instruments.js?v=20261212-sesi21-v1' <<< "$html"
+          grep -Fq 'session22-meaning-values-purpose-instruments.js?v=20261213-sesi22-v1' <<< "$html"
+          grep -Fq 'session23-digital-wellbeing-instruments.js?v=20261213-sesi23-v1' <<< "$html"
+          grep -Fq 'session24-social-welfare-instruments.js?v=20261213-sesi24-v1' <<< "$html"
+          grep -Fq 'session25-clinical-instruments.js?v=20261215-sesi25-ssct60-v1' <<< "$html"
+          grep -Fq 'session25-narrative-exploration.js?v=20261214-sesi25-v2' <<< "$html"
+          grep -Fq 'app-v20261210.js?v=20261222-hasil-terpadu-v1' <<< "$html"
+          grep -Fq 'clinical-hub-bootstrap.js?v=15-sessions25-narrative' <<< "$html"
+          grep -Fq 'persistCounselorNotificationSeenIds' <<< "$app_js"
+          grep -Fq 'navigator.serviceWorker.register("/sw-v11.js"' <<< "$app_js"
+          if grep -Fq 'btn-prev-question' <<< "$app_js"; then echo "::error::A previous-question control remains in the production app bundle."; exit 1; fi
+          assessment_html="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/assessment.html?_deploy=${GITHUB_SHA}")"
+          grep -Fq 'PENGISIAN DINONAKTIFKAN' <<< "$assessment_html"
+          grep -Fq 'Pengisian asesmen klinis dijeda' <<< "$assessment_html"
+          grep -Fq 'Jangan gunakan tautan lama atau mencoba mengirim jawaban' <<< "$assessment_html"
+          if grep -Eq '<(form|input|textarea|button)([[:space:]>])' <<< "$assessment_html"; then
+            echo "::error::Paused assessment page unexpectedly exposes an interactive intake control."
+            exit 1
+          fi
+          # Production smoke checks for the independently enabled K2 flow and the still-gated K1 flow.
+          hiv_html="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/hiv-assessment.html?_deploy=${GITHUB_SHA}")"
+          grep -Fq 'id="consent-panel"' <<< "$hiv_html"
+          grep -Fq 'id="quiz-panel"' <<< "$hiv_html"
+          grep -Fq 'hiv-psychosocial-client.js?v=20261221-k1-q09-na-v1' <<< "$hiv_html"
+          hiv_client_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/hiv-psychosocial-client.js?v=20261221-k1-q09-na-v1")"
+          grep -Fq '$("finish-btn").hidden=step!==total-1' <<< "$hiv_client_js"
+          grep -Fq '$("next-btn").hidden=step===total-1' <<< "$hiv_client_js"
+          if grep -Eq 'back-btn|save-exit-btn|Simpan sementara & keluar' <<< "$hiv_client_js"; then echo "::error::K1/K2 still exposes a previous or save-exit control."; exit 1; fi
+          grep -Fq 'function saveDraft' <<< "$hiv_client_js"
+          grep -Fq 'saveChain=operation' <<< "$hiv_client_js"
+          grep -Fq 'await saveDraft(false,nextStep)' <<< "$hiv_client_js"
+          k2_read_status="$(curl --silent --show-error --location --output /tmp/k2-read.json --write-out '%{http_code}' "$base/api/hiv-psychosocial?instrument=K2")"
+          test "$k2_read_status" = "400"
+          k1_read_status="$(curl --silent --show-error --location --output /tmp/k1-read.json --write-out '%{http_code}' "$base/api/hiv-psychosocial?instrument=K1")"
+          test "$k1_read_status" = "400"
+          k2_link_status="$(curl --silent --show-error --location --output /tmp/k2-link.json --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{"clientId":"DEPLOY-SMOKE-TEST","instrument":"K2"}' "$base/api/hiv-psychosocial/link")"
+          test "$k2_link_status" = "401"
+          k1_link_status="$(curl --silent --show-error --location --output /tmp/k1-link.json --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{"clientId":"DEPLOY-SMOKE-TEST","instrument":"K1"}' "$base/api/hiv-psychosocial/link")"
+          test "$k1_link_status" = "401"
+          login_status="$(curl --silent --show-error --location --output /tmp/login-smoke.json --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{"username":"__deployment_smoke_invalid__","password":"__deployment_smoke_invalid__"}' "$base/api/login")"
+          test "$login_status" = "401"
+          questionnaire_issue_status="$(curl --silent --show-error --location --output /tmp/questionnaire-link-smoke.json --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{"clientId":"DEPLOY-SMOKE-TEST","type":"sesi1"}' "$base/api/questionnaire-link")"
+          test "$questionnaire_issue_status" = "410"
+          questionnaire_resolve_status="$(curl --silent --show-error --location --output /tmp/questionnaire-resolve-smoke.json --write-out '%{http_code}' "$base/api/questionnaire-link?code=invalid")"
+          test "$questionnaire_resolve_status" = "410"
+          personality_submit_status="$(curl --silent --show-error --location --output /tmp/personality-submit-smoke.json --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{"clientId":"DEPLOY-SMOKE-TEST","code":"invalid","instrumentId":"mbti40"}' "$base/api/personality-submission")"
+          test "$personality_submit_status" = "410"
+          echo "Verified production K1/K2 respondent assets, route authentication boundaries, legacy session gate, and login API reachability; end-to-end respondent/reviewer lifecycle and K1 safety gating are covered by synthetic CI tests."
+          grep -Fq 'dashboard-section-panel[hidden]' <<< "$clean_workspace_css"
+          grep -Fq 'orientation:landscape' <<< "$clean_workspace_css"
+          grep -Fq 'flex-direction:column!important' <<< "$clean_workspace_css"
+          assistant_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/assistant-floating.css?v=20261222-hasil-terpadu-v1")"
+          grep -Fq '#general-ai-assistant-root' <<< "$assistant_css"
+          assistant_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/assistant-floating.js?v=20261222-hasil-terpadu-v1")"
+          workspace_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/counselor-workspace-redesign.js?v=20261214-layout3")"
+          grep -Fq 'counselor-topbar-profile' <<< "$workspace_js"
+          grep -Fq 'counselor-sidebar-profile' <<< "$workspace_js"
+          grep -Fq 'syncFloatingPosition' <<< "$assistant_js"
+          grep -Fq 'panel.inert = !open' <<< "$assistant_js"
+          ruangteduh_dashboard_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/ruangteduh-dashboard.css?v=20261216-responsive-layout-v4")"
+          grep -Fq -- '--rt-purple:#5B3FA0' <<< "$ruangteduh_dashboard_css"
+          grep -Fq 'width:248px!important' <<< "$ruangteduh_dashboard_css"
+          ruangteduh_dashboard_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1")"
+          grep -Fq 'ruangteduh-dashboard-title' <<< "$ruangteduh_dashboard_js"
+          grep -Fq 'AI Copilot' <<< "$assistant_js"
+          grep -Fq 'sessionBridge.getToken()' <<< "$assistant_js"
+          grep -Fq 'AsesmenCounselorSession' <<< "$assistant_js"
+          grep -Fq 'summary-journaling-card-v20261210.js' <<< "$html"
+          grep -Fq 'dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3' <<< "$html"
+          grep -Fq 'clinical-workspace-clean.css?v=20261216-clean-shell-v1' <<< "$html"
+          clean_workspace_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/clinical-workspace-clean.css?v=20261216-clean-shell-v1")"
+          grep -Fq -- '--ak-shell-sidebar:256px' <<< "$clean_workspace_css"
+          grep -Fq 'orientation:landscape' <<< "$clean_workspace_css"
+          grep -Fq 'grid-template-columns:repeat(4,minmax(0,1fr))!important' <<< "$clean_workspace_css"
+          grep -Fq 'dashboard-recovery.js?v=20261216-landscape-nav-fix-v8-journal-relocation' <<< "$html"
+          grep -Fq 'client-records-v20261210.js?v=20261222-hasil-terpadu-v1' <<< "$html"
+          grep -Fq 'integrated-assessment-report-v20261210.js?v=20261222-hasil-terpadu-v1' <<< "$html"
+          grep -Fq 'client-journaling-v20261210.js?v=20261222-hasil-terpadu-v1' <<< "$html"
+          sw_js="$(wait_for_page_content "$base/sw-v11.js" '/clinical-workspace-clean.css?v=20261216-clean-shell-v1' 'Service Worker shell')"
+          grep -Fq '/integrated-assessment-report-v20261210.js?v=20261222-hasil-terpadu-v1' <<< "$sw_js"
+          grep -Fq "asesmen-klinis-shell-v81-hasil-terpadu-v1-" <<< "$sw_js"
+          grep -Fq 'client-journaling-v20261210.js' <<< "$html"
+          grep -Fq 'client-journaling-v20261210.js' <<< "$sw_js"
+          grep -Fq 'CACHE_PREFIX = "asesmen-klinis-shell-v81-hasil-terpadu-v1-"' <<< "$sw_js"
+          for private_asset in clinical-assessment-schema.js clinical-assessment-scoring.js hiv-psychosocial-worker.js drawing-session-worker.js drawing-ai-parallel.js; do
+            private_asset_status="$(curl --silent --show-error --location --output /dev/null --write-out '%{http_code}' "$base/$private_asset")"
+            if [ "$private_asset_status" != "404" ]; then
+              echo "::error::Backend-only module $private_asset is publicly served (HTTP $private_asset_status)"
+              exit 1
+            fi
+          done
+          grep -Fq '/clinical-workspace-clean.css?v=20261216-clean-shell-v1' <<< "$sw_js"
+          grep -Fq '/ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' <<< "$sw_js"
+          grep -Fq '/ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' <<< "$sw_js"
+          grep -Fq '/theme-glass-violet-blue.css?v=20261206-consent-v1' <<< "$sw_js"
+          grep -Fq 'theme-glass-violet-blue.css?v=20261206-consent-v1' <<< "$html"
+          grep -Fq 'theme-glass-violet-blue.css?v=20261206-consent-v1' <<< "$www_html"
+          glass_theme_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/theme-glass-violet-blue.css?v=20261206-consent-v1")"
+          grep -Fq -- '--color-violet: #8f14b8' <<< "$glass_theme_css"
+          grep -Fq '/assets/counseling-illustration.svg' <<< "$sw_js"
+          grep -Fq '/counselor-login-glass.css?v=20261216-ruangteduh-v1' <<< "$sw_js"
+           grep -Fq '/app-v20261210.js?v=20261222-hasil-terpadu-v1' <<< "$sw_js"
+           grep -Fq '/hasil-asesmen-responsive.css?v=20261219-fullwidth-flat-v5' <<< "$sw_js"
+           grep -Fq '/mbti-instrument.js?v=menu6-mbti40-v4' <<< "$sw_js"
+          grep -Fq '/personality.html' <<< "$sw_js"
+          grep -Fq '/personality-client.js?v=menu6-mbti40-v4' <<< "$sw_js"
+          grep -Fq '/personality-assessment.html' <<< "$sw_js"
+          grep -Fq '/personality-assessments.js?v=menu6-assessments-v1' <<< "$sw_js"
+          grep -Fq '/personality-assessment-client.js?v=menu6-assessments-v2' <<< "$sw_js"
+           grep -Fq '/communication-instruments.js?v=20261212-sesi16-v1' <<< "$sw_js"
+           grep -Fq '/cognitive-instruments.js?v=20261212-sesi16-v1' <<< "$sw_js"
+           grep -Fq '/session16-personality-instruments.js?v=20261212-sesi16-personality-v1' <<< "$sw_js"
+           grep -Fq '/session16-counselor-guide.js?v=20261212-sesi16-guide-v1' <<< "$sw_js"
+          grep -Fq '/session17-soft-skills-instruments.js?v=20261212-sesi17-v1' <<< "$sw_js"
+          grep -Fq '/session18-self-protection-instruments.js?v=20261212-sesi18-v1' <<< "$sw_js"
+          grep -Fq '/session19-sleep-recovery-instruments.js?v=20261212-sesi19-v1' <<< "$sw_js"
+          grep -Fq '/session20-grief-adaptation-instruments.js?v=20261212-sesi20-v1' <<< "$sw_js"
+          grep -Fq '/session21-academic-occupational-instruments.js?v=20261212-sesi21-v1' <<< "$sw_js"
+          grep -Fq '/session22-meaning-values-purpose-instruments.js?v=20261213-sesi22-v1' <<< "$sw_js"
+           grep -Fq '/session23-digital-wellbeing-instruments.js?v=20261213-sesi23-v1' <<< "$sw_js"
+           grep -Fq '/session24-social-welfare-instruments.js?v=20261213-sesi24-v1' <<< "$sw_js"
+           grep -Fq '/session25-trauma-instruments.js?v=20261215-sesi25-explicit-skip-v2' <<< "$sw_js"
+           grep -Fq '/session25-clinical-instruments.js?v=20261215-sesi25-ssct60-v1' <<< "$sw_js"
+           grep -Fq '/session25-narrative-exploration.js?v=20261214-sesi25-v2' <<< "$sw_js"
+           grep -Fq '/clinical-hub-bootstrap.js?v=15-sessions25-narrative' <<< "$sw_js"
+           grep -Fq '/questionnaire-ui.css?v=20261213-responsive-v1' <<< "$sw_js"
+           grep -Fq '/questionnaire-ui.js?v=20261213-responsive-v1' <<< "$sw_js"
+           grep -Fq '/hiv-psychosocial-client.js?v=20261221-k1-q09-na-v1' <<< "$sw_js"
+           grep -Fq '/hiv-psychosocial-dashboard.js?v=20261211-k2-qr-popup-v1' <<< "$sw_js"
+          journal_page_html="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/jurnal/?_deploy=${GITHUB_SHA}")"
+          grep -Fq '/jurnal/journal.webmanifest' <<< "$journal_page_html"
+          grep -Fq 'client-journaling-v20261210.js' <<< "$journal_page_html"
+          journal_manifest="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/jurnal/journal.webmanifest")"
+          python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d.get("start_url") == "/jurnal/" and d.get("scope") == "/jurnal/" and d.get("display") == "standalone"' "$journal_manifest"
+          journal_sw="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/jurnal/sw.js")"
+          grep -Fq 'jurnaling-harianku-shell-v1-' <<< "$journal_sw"
+          grep -Fq 'Konselormu telah mengirim pembaruan' <<< "$journal_sw"
+          journal_push_key="$(curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base/api/journal/push-public-key")"
+          python3 -c 'import json,sys; d=json.loads(sys.argv[1]); k=d.get("publicKey"); assert d.get("ok") is True and isinstance(k,str) and len(k)>=60' "$journal_push_key"
+          legacy_journal_html="$(curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$base/jurnal.html")"
+          grep -Fq 'window.location.search + window.location.hash' <<< "$legacy_journal_html"
+          grep -Fq 'dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3' <<< "$sw_js"
+          grep -Fq 'dashboard-recovery.js?v=20261216-landscape-nav-fix-v8-journal-relocation' <<< "$sw_js"
+          grep -Fq '/client-records-v20261210.js?v=20261222-hasil-terpadu-v1' <<< "$sw_js"
+          grep -Fq 'integrated-assessment-report-v20261210.js' <<< "$html"
+          grep -Fq 'integrated-assessment-report-v20261210.js' <<< "$sw_js"
+          integrated_report_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/integrated-assessment-report-v20261210.js")"
+          grep -Fq '/api/hiv-psychosocial/results?clientId=' <<< "$integrated_report_js"
+          grep -Fq 'Apakah Anda ingin menyertakan arsip asesmen HIV/psikososial' <<< "$integrated_report_js"
+          grep -Fq 'x.status==="completed"&&x.scoringResult&&x.consent?.accepted===true' <<< "$integrated_report_js"
+          dashboard_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3")"
+          grep -Fq 'counselor:dashboard-ready' <<< "$dashboard_js"
+          grep -Fq 'data-overview-section="worksheets"' <<< "$dashboard_js"
+          grep -Fq 'id="clients-results-status"' <<< "$dashboard_js"
+          grep -Fq 'id="clients-results-list"' <<< "$dashboard_js"
+          grep -Fq 'id="client-result-detail"' <<< "$dashboard_js"
+          grep -Fq 'nodes:[summary]' <<< "$dashboard_js"
+          grep -Fq 'nodes:[journalPanel]' <<< "$dashboard_js"
+          grep -Fq 'nodes:[sessionTools]' <<< "$dashboard_js"
+          grep -Fq 'dashboard-overview-dashboard' <<< "$dashboard_js"
+          grep -Fq 'displayLabel:"Dashboard"' <<< "$dashboard_js"
+          grep -Fq 'label:"Jurnaling Klien"' <<< "$dashboard_js"
+          grep -Fq 'displayLabel:"Telehealth Session"' <<< "$dashboard_js"
+          grep -Fq 'data-section="billing"' <<< "$dashboard_js"
+          grep -Fq 'id="dashboard-tab-billing"' <<< "$dashboard_js"
+          grep -Fq "orientation:landscape" <<< "$clean_workspace_css"
+          grep -Fq -- "--ak-shell-sidebar:256px" <<< "$clean_workspace_css"
+          grep -Fq '(min-width:480px) and (orientation:landscape)' <<< "$dashboard_js"
+          grep -Fq '(max-width:599px)' <<< "$clean_workspace_css"
+          grep -Fq '(orientation:portrait)' <<< "$clean_workspace_css"
+          manifest_json="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/manifest.webmanifest")"
+          python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d.get("orientation") == "any" and d.get("name") == "RuangTeduh" and d.get("theme_color") == "#5B3FA0"' "$manifest_json"
+          drawer_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/dashboard-drawer-navigation.js?v=20261216-desktop-slide-v7")"
+          grep -Fq 'window.innerWidth < 900' <<< "$drawer_js"
+          grep -Fq 'role","tablist' <<< "$dashboard_js"
+          grep -Fq 'activateDashboardSection = selected' <<< "$dashboard_js"
+          grep -Fq 'dashboardKeyboardBound' <<< "$dashboard_js"
+          if grep -Fq "dashboard-section-layout-style" <<< "$dashboard_js"; then echo "::error::Legacy runtime dashboard CSS is still injected"; exit 1; fi
+          grep -Fq 'window.mountIntegratedClientResults()' <<< "$dashboard_js"
+          grep -Fq 'integrated-results-mount-status' <<< "$dashboard_js"
+          if grep -Fq 'Agenda konseling' <<< "$dashboard_js" || grep -Fq 'overview-awareness-count' <<< "$dashboard_js"; then
+            echo "::error::Ringkasan still references unavailable modules."
+            exit 1
+          fi
+          recovery_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/dashboard-recovery.js?v=20261216-landscape-nav-fix-v8-journal-relocation")"
+          grep -Fq 'Hasil Asesmen Terintegrasi' <<< "$recovery_js"
+          grep -Fq 'function setActiveDashboardSection' <<< "$recovery_js"
+          grep -Fq 'function ensureDashboardTabSemantics' <<< "$recovery_js"
+          grep -Fq 'function bindDashboardKeyboardNavigation' <<< "$recovery_js"
+          grep -Fq 'nodes:[summary]' <<< "$recovery_js"
+          grep -Fq 'nodes:[journal]' <<< "$recovery_js"
+          grep -Fq 'nodes:[sessionTools]' <<< "$recovery_js"
+          grep -Fq 'integrated-results-mount-status' <<< "$recovery_js"
+          client_records_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/client-records-v20261210.js")"
+          grep -Fq 'window.mountIntegratedClientResults=start' <<< "$client_records_js"
+          grep -Fq 'typeof state!=="undefined"' <<< "$client_records_js"
+          grep -Fq 'Muat arsip HIV/psikososial (opsional)' <<< "$client_records_js"
+          grep -Fq 'consent.accepted===true' <<< "$client_records_js"
+          journal_card_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/summary-journaling-card-v20261210.js")"
+          grep -Fq 'Jurnaling Klien' <<< "$journal_card_js"
+          grep -Fq 'Cari Klien' <<< "$journal_card_js"
+          grep -Fq 'MAX_CLIENTS = 5' <<< "$journal_card_js"
+          grep -Fq 'ClientJournaling.selectExaminerClient(client.clientId)' <<< "$journal_card_js"
+          clinical_results_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/clinical-assessment-dashboard.js?v=20261209-summary-soap-v1")"
+          grep -Fq '#assessment-results-psychological' <<< "$clinical_results_js"
+          hiv_results_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/hiv-psychosocial-dashboard.js?v=20261211-k2-qr-popup-v1")"
+          grep -Fq '#assessment-results-research' <<< "$hiv_results_js"
+           grep -Fq 'Buat tautan K1' <<< "$hiv_results_js"
+           grep -Fq 'Buat tautan K2' <<< "$hiv_results_js"
+          grep -Fq 'showK2QrModal' <<< "$hiv_results_js"
+          grep -Fq 'Ketuk dua kali' <<< "$hiv_results_js"
+           grep -Fq 'hiv-k1-human-coverage' <<< "$hiv_results_js"
+          grep -Fq 'Cetak / Simpan PDF' <<< "$hiv_results_js"
+          grep -Fq 'Observasi Lanjutan sesuai SOAP' <<< "$hiv_results_js"
+          grep -Fq 'Setujui Laporan' <<< "$hiv_results_js"
+          hiv_core_js="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/hiv-psychosocial-core.js?v=20261221-k1-q09-na-v1")"
+          grep -Fq 'function buildSections' <<< "$hiv_core_js"
+          grep -Fq 'section.observasiSOAP' <<< "$hiv_core_js"
+          grep -Fq 'bukan diagnosis' <<< "$hiv_core_js"
+          echo "Production smoke test passed: Worker API v1.44 and app shell v1.44, 25 catalog session definitions with general intake paused (HTTP 410), unified GitHub Actions, explicit Copilot privacy acknowledgement, client results card containment, six dashboard menus, separate K1/K2 results, seven-part editable HIV reports, tailored recommendations, SOAP notes, print/PDF action, clinical session results, responsive navigation, and core UI assets are served from asesmenklinis.my.id."
+# RuangTeduh responsive workspace regression guards.

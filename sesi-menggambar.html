@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- HTP release: one integrated HTP image + seven PDI answers; consent v9. Pemrosesan AI bersifat opsional. -->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sesi Menggambar · KedaiCerita</title>
+  <style>
+    :root{color-scheme:light;--ink:#18251d;--muted:#5b6b61;--line:#9caf9b;--sage:#edf4ed;--accent:#315d43;--danger:#8f2e2e}
+    *{box-sizing:border-box}body{margin:0;background:#f6f8f6;color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(760px,100% - 28px);margin:24px auto 48px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin:14px 0;box-shadow:0 6px 20px #17331b0a}
+    h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.notice{background:var(--sage);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px}
+    label{display:block;font-weight:650;margin:13px 0 6px}textarea,input[type=file]{width:100%;font:inherit}textarea{min-height:92px;resize:vertical;border:1px solid #b7c4b7;border-radius:10px;padding:11px;background:#fff}
+    input[type=file]{border:1px dashed #9caf9b;border-radius:10px;padding:12px;background:#fbfdfb;font-size:13px}
+    .photo{padding:14px 0;border-top:1px solid #e6ece6}.photo:first-of-type{border-top:0}.check{display:flex;align-items:flex-start;gap:10px;font-weight:500}.check input{margin-top:5px;flex:none}
+    button{border:0;border-radius:11px;background:var(--accent);color:#fff;padding:13px 18px;font-weight:750;font-size:14px;min-height:46px;width:100%;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+    #status{margin-top:12px;font-size:13px;white-space:pre-wrap}#status.error{color:var(--danger)}#emergency{display:none;margin-top:14px}
+    a.contact{display:inline-block;color:#fff;background:var(--danger);border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:700}
+    .required{color:var(--danger)}footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
+  </style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <p class="muted" style="margin:0 0 5px">KEDAICERITA · ASESMEN KLINIS</p>
+    <h1>Sesi Menggambar</h1>
+    <p id="client-greeting" class="muted">Memverifikasi tautan…</p>
+    <div class="notice"><strong>Informasi penting:</strong> Sesi ini bukan layanan darurat dan jawaban Anda tidak dipantau secara langsung. Hasil akan ditinjau oleh konselor. Jika Anda merasa tidak aman atau membutuhkan bantuan segera, hubungi konselor melalui kontak yang tersedia atau layanan darurat setempat.</div>
+  </section>
+  <form id="drawing-form" novalidate>
+<section class="panel"><h2>1. Pertanyaan untuk klien</h2>
+<label for="story">1. Ceritakan sedikit tentang gambarmu. <span class="required">*</span></label><textarea id="story" required maxlength="2500"></textarea>
+<label for="household">2. Siapa yang tinggal di rumah itu, bagaimana suasananya? <span class="required">*</span></label><textarea id="household" required maxlength="2500"></textarea>
+<label for="treeDescription">3. Pohon apa itu, berapa umurnya, bagaimana keadaannya? <span class="required">*</span></label><textarea id="treeDescription" required maxlength="2500"></textarea>
+<label for="personDescription">4. Siapa orang itu, sedang apa, apa yang ia rasakan/butuhkan? <span class="required">*</span></label><textarea id="personDescription" required maxlength="2500"></textarea>
+<label for="firstDrawn">5. Bagian mana yang digambar lebih dulu? <span class="required">*</span></label><textarea id="firstDrawn" required maxlength="2500"></textarea>
+<label for="feeling">6. Bagaimana perasaanmu saat menggambar? <span class="required">*</span></label><textarea id="feeling" required maxlength="2500"></textarea>
+<label for="anythingElse">7. Ada hal lain yang ingin diceritakan? <span class="required">*</span></label><textarea id="anythingElse" required maxlength="4000"></textarea></section>
+<section class="panel"><h2>8. Unggah hasil gambar HTP (satu paket)</h2>
+<p class="muted">Unggah satu foto lembar/gambaran HTP yang memuat rumah, pohon, dan orang sebagai satu komposisi utuh. Jangan memisahkan ketiganya menjadi tugas atau unggahan gambar berbeda. Pastikan tulisan atau keterangan pada lembar yang sama terlihat jelas. Foto dikompres otomatis tanpa memotong bidang gambar dan disimpan privat.</p>
+<div class="photo"><label for="photo-htp">Foto paket gambar HTP <span class="required">*</span></label><input id="photo-htp" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required><p class="muted" id="size-htp">Belum ada foto.</p></div></section>
+<section class="panel"><h2>Persetujuan</h2>
+<label class="check"><input id="consent" type="checkbox" required><span>Saya memahami dan menyetujui bahwa foto dan jawaban saya disimpan secara privat untuk keperluan asesmen dan ditinjau oleh konselor. Hasil peninjauan merupakan bahan pertimbangan konselor, bukan diagnosis otomatis. Jawaban saya tidak dipantau secara real-time.</span></label>
+<div class="notice" style="margin-top:12px"><strong>Penggunaan data:</strong> Persetujuan wajib di atas mengizinkan penyimpanan privat dan peninjauan konselor. Pemrosesan otomatis oleh Cloudflare Workers AI (Qwen) dan xAI Grok merupakan pilihan terpisah. Jika dipilih, satu foto komposisi HTP dan tujuh jawaban PDI dikirim ke Qwen untuk menyusun draf. Sistem menyalin tulisan yang terlihat, menganalisa gambar dengan kerangka House-Tree-Person, dan menganalisa tulisan tangan dengan grafologi untuk menyusun dugaan sementara tentang kepribadian, emosi, dan relasi sosial. Dukungan ilmiah grafologi lemah; hasil bukan diagnosis. xAI Grok menerima draf teks Qwen dan jawaban PDI, tetapi tidak menerima foto, untuk memeriksa silang. Pemrosesan dapat berlangsung di luar Indonesia.</div>
+<label class="check" style="margin-top:14px"><input id="ai-consent" type="checkbox" disabled><span><strong>Persetujuan opsional pemrosesan otomatis:</strong> Saya setuju foto komposisi HTP dan tujuh jawaban PDI diproses Qwen (Cloudflare) untuk membuat draf sementara. Saya setuju tulisan yang terlihat disalin, gambar dianalisa dengan kerangka HTP, dan tulisan tangan dianalisa dengan grafologi sebagai dugaan sementara (bukan diagnosis; dukungan ilmiah grafologi lemah). Draf teks dan jawaban PDI dikirim ke xAI Grok tanpa foto untuk pemeriksaan silang. Keluaran dapat keliru, bukan diagnosis, bukan alat tes tervalidasi, dan hanya bahan pertimbangan konselor. Saya tetap dapat mengirim sesi untuk peninjauan manual tanpa mencentang pilihan ini.</span></label>
+<p id="ai-consent-status" class="muted">Pilihan pemrosesan otomatis sedang memeriksa ketersediaan layanan dan persetujuan provider.</p><p class="muted">Persetujuan penyimpanan wajib. Persetujuan pemrosesan otomatis tidak wajib. Fitur ini bukan layanan darurat.</p>
+<button id="submit" type="submit" disabled>Kirim Sesi Menggambar</button><div id="status" role="status" aria-live="polite"></div>
+<div id="emergency" class="notice"><strong>Perlu bantuan segera?</strong><p id="emergency-copy">Silakan hubungi konselor Anda.</p><a id="emergency-link" class="contact" target="_blank" rel="noopener noreferrer">Hubungi Konselor via WhatsApp</a></div></section></form>
+  <footer>KedaiCerita · Data asesmen bersifat privat.</footer>
+</main>
+<script src="/drawing-session-client-v7.js"></script>
+</body>
+</html>

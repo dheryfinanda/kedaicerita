@@ -1,0 +1,264 @@
+/* AI Copilot — modern, spacious workspace */
+#general-ai-assistant-root{
+  position:fixed;right:18px;bottom:18px;z-index:2147483000!important;
+  font-family:inherit;pointer-events:none
+}
+#general-ai-assistant-toggle{
+  pointer-events:auto;width:54px;height:54px;border:1px solid rgba(139,92,246,.2);
+  border-radius:19px;display:flex;align-items:center;justify-content:center;
+  color:#766a98;background:linear-gradient(145deg,rgba(235,229,250,.78),rgba(231,239,255,.82));
+  box-shadow:0 5px 18px rgba(87,73,133,.10);opacity:.58;filter:saturate(.42);
+  cursor:pointer;transition:background .22s ease,color .22s ease,opacity .22s ease,filter .22s ease,transform .22s ease,box-shadow .22s ease
+}
+#general-ai-assistant-toggle span{font-size:27px;line-height:1}
+#general-ai-assistant-toggle:hover{opacity:.82;filter:saturate(.72);transform:translateY(-2px)}
+#general-ai-assistant-toggle.is-active{
+  opacity:1;filter:none;color:#fff;border-color:rgba(255,255,255,.8);
+  background:linear-gradient(140deg,#6495ED 0%,#8B5CF6 62%,#8f14b8 100%);
+  box-shadow:0 10px 28px rgba(112,79,194,.32),0 0 0 5px rgba(139,92,246,.10);
+  transform:translateY(-2px)
+}
+#general-ai-assistant-toggle:focus-visible,
+#general-ai-assistant-panel button:focus-visible,
+#general-ai-assistant-panel textarea:focus-visible,
+#general-ai-assistant-panel input:focus-visible{outline:3px solid rgba(100,149,237,.55);outline-offset:3px}
+
+/* Full-page conversation workspace */
+#general-ai-assistant-panel{
+  pointer-events:auto;position:fixed;inset:18px;width:auto;height:auto;max-height:none;min-height:0;
+  max-width:1480px;margin:auto;box-sizing:border-box;display:none;flex-direction:column;
+  overflow:hidden;isolation:isolate;color:#242044;background:
+    radial-gradient(ellipse at 16% 4%,rgba(224,211,255,.62),transparent 38%),
+    radial-gradient(ellipse at 90% 10%,rgba(207,226,255,.66),transparent 34%),
+    linear-gradient(145deg,#fff 0%,#fbfaff 56%,#f6f8ff 100%);
+  border:1px solid rgba(225,218,245,.94);border-radius:28px;
+  box-shadow:0 28px 90px rgba(48,38,92,.22);z-index:2147483001
+}
+#general-ai-assistant-panel.is-open{display:flex}
+.gaa-head{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:18px 26px;border-bottom:1px solid rgba(225,220,240,.8);
+  background:rgba(255,255,255,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.gaa-brand,.gaa-head-actions{display:flex;align-items:center;gap:13px;min-width:0}
+.gaa-mark{
+  width:44px;height:44px;flex:0 0 44px;border-radius:16px;display:grid;place-items:center;
+  color:#fff;font-size:24px;background:linear-gradient(140deg,#6495ED,#8B5CF6 65%,#8f14b8);
+  box-shadow:0 7px 18px rgba(111,82,194,.2)
+}
+.gaa-head-copy{min-width:0}
+.gaa-head-copy strong{display:block;color:#29204e;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.gaa-head-copy small{display:block;margin-top:3px;color:#827b9b;font-size:11px}
+.gaa-general-badge{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #e7e1f4;
+  border-radius:999px;background:#faf8ff;color:#71618f;font-size:11px;font-weight:700
+}
+.gaa-general-badge span{font-size:8px;color:#7b67c9}
+.gaa-icon-btn{
+  width:40px;height:40px;border:0;border-radius:13px;background:transparent;color:#766e8d;
+  font-size:22px;cursor:pointer;transition:background .18s ease
+}
+.gaa-icon-btn:hover{background:#f0ecfa}
+.gaa-messages{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:18px;padding:34px clamp(16px,5vw,76px);
+  scroll-behavior:smooth
+}
+.gaa-empty{
+  width:min(900px,100%);margin:auto;display:flex;flex-direction:column;align-items:center;
+  text-align:center;color:#706b87;line-height:1.65;padding:20px 0 30px
+}
+.gaa-hero-mark{
+  width:66px;height:66px;display:grid;place-items:center;border-radius:23px;margin-bottom:18px;
+  font-size:38px;color:#fff;background:linear-gradient(140deg,#6495ED,#8B5CF6 65%,#8f14b8);
+  box-shadow:0 13px 32px rgba(111,82,194,.2)
+}
+.gaa-eyebrow{margin:0 0 8px;color:#8875bd;font-size:10px;font-weight:800;letter-spacing:.18em}
+.gaa-empty>b{display:block;color:#30245d;font-size:clamp(27px,4vw,42px);font-weight:800;letter-spacing:-.04em;line-height:1.2}
+.gaa-empty>span{display:block;margin-top:10px;font-size:clamp(13px,1.6vw,16px);color:#77718d}
+.gaa-suggestions{
+  display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:10px;
+  width:100%;margin-top:30px
+}
+.gaa-suggestion{
+  display:flex;align-items:center;gap:9px;min-height:48px;padding:10px 15px;
+  border:1px solid #e7e0f4;border-radius:16px;background:rgba(255,255,255,.84);
+  color:#5d4c91;font-size:12px;font-weight:700;box-shadow:0 5px 18px rgba(77,60,126,.045);
+  cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease
+}
+.gaa-suggestion:hover{transform:translateY(-2px);border-color:#c9b9ef;background:#fff}
+.gaa-suggestion>span{color:#51476e}
+.gaa-message{
+  width:fit-content;max-width:min(780px,92%);padding:14px 17px;border-radius:20px;
+  font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.gaa-message.user{
+  align-self:flex-end;color:#fff;background:linear-gradient(135deg,#526fce,#7655bd);
+  border-bottom-right-radius:7px;box-shadow:0 7px 20px rgba(86,91,180,.14)
+}
+.gaa-message.assistant{
+  align-self:flex-start;color:#302c46;background:rgba(255,255,255,.9);
+  border:1px solid #e9e4f2;border-bottom-left-radius:7px;box-shadow:0 5px 18px rgba(59,48,94,.045)
+}
+.gaa-compare-card{
+  display:block;background:#fff;border:1px solid #e5e0f0;border-radius:14px;
+  padding:12px;margin-top:9px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.gaa-compare-card strong{display:block;color:#6049a1;margin-bottom:5px;font-size:12px}
+.gaa-compare-card.failed{border-color:#f2caca;background:#fffafa}
+.gaa-compare-card.failed strong{color:#a33b3b}
+.gaa-source-list{
+  align-self:flex-start;max-width:min(780px,92%);display:flex;flex-direction:column;gap:7px;
+  padding:12px 16px;background:#f4f7ff;border:1px solid #dfe7fa;border-radius:15px;
+  font-size:12px;line-height:1.5;overflow-wrap:anywhere
+}
+.gaa-source-list strong{color:#405b9c}
+.gaa-source-list a{color:#315bb0;text-decoration:underline}
+.gaa-compose{
+  flex:0 0 auto;width:min(940px,calc(100% - 48px));margin:0 auto;
+  padding:12px 0 22px
+}
+.gaa-status{min-height:18px;padding:0 8px 7px;font-size:11px;color:#817994}
+.gaa-composer-shell{
+  padding:15px 16px 12px;border:1px solid #ded6f0;border-radius:24px;
+  background:rgba(255,255,255,.94);box-shadow:0 10px 34px rgba(77,62,125,.10);
+  transition:border-color .2s ease,box-shadow .2s ease
+}
+.gaa-composer-shell:focus-within{border-color:#a995df;box-shadow:0 0 0 4px rgba(139,92,246,.09),0 12px 34px rgba(77,62,125,.10)}
+.gaa-compose textarea{
+  display:block;width:100%;min-height:66px;max-height:180px;resize:vertical;border:0;outline:0;
+  padding:3px 4px;background:transparent;color:#302b46;font:inherit;font-size:15px;line-height:1.55
+}
+.gaa-compose textarea::placeholder{color:#aaa4b8}
+.gaa-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px}
+.gaa-send{
+  flex:0 0 44px;width:44px;height:44px;border:0;border-radius:15px;color:#fff;
+  background:linear-gradient(140deg,#6495ED,#8B5CF6 65%,#8f14b8);
+  box-shadow:0 6px 16px rgba(111,82,194,.2);font-size:21px;cursor:pointer
+}
+.gaa-send:disabled{opacity:.45;cursor:not-allowed}
+.gaa-attachment-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0;font-size:11px;color:#716b80}
+.gaa-attachment-row label{
+  display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 11px;
+  border:1px solid #e6e0f1;border-radius:999px;background:#faf9ff;color:#65558f;
+  font-weight:700;cursor:pointer
+}
+.gaa-attachment-row input{max-width:100%;min-width:0;font:inherit;font-size:11px;color:#716b80}
+.gaa-attachment-row span{flex:1 1 100%;line-height:1.4;color:#918a9f}
+.gaa-compose-footer{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 5px 0}
+.gaa-privacy-note{display:flex;align-items:flex-start;gap:7px;color:#8a8298;font-size:10px;line-height:1.45}
+.gaa-privacy-note>span{color:#8b70c7;font-size:13px}
+.gaa-clear{
+  flex:0 0 auto;border:0;border-radius:999px;padding:7px 10px;background:transparent;
+  color:#827997;font-size:10px;font-weight:700;cursor:pointer
+}
+.gaa-clear:hover{background:#f0ecfa;color:#5d4c91}
+.gaa-actions button:disabled,.gaa-clear:disabled{opacity:.45;cursor:not-allowed}
+body.gaa-panel-open{overflow:hidden!important}
+
+/* Floating control: muted when idle, vivid only while the workspace is open. */
+@media(prefers-reduced-motion:reduce){
+  #general-ai-assistant-toggle,#general-ai-assistant-panel *{transition:none!important;scroll-behavior:auto!important}
+}
+
+/* Mobile navigation: scrollable, labelled touch targets instead of seven squeezed columns. */
+@media(max-width:600px) and (orientation:portrait){
+  body.counselor-dashboard-active #counselor-bottom-nav.dashboard-section-nav{
+    display:flex!important;flex-flow:row nowrap!important;justify-content:flex-start!important;align-items:center!important;
+    left:50%!important;right:auto!important;top:auto!important;transform:translateX(-50%)!important;
+    width:calc(100vw - 24px)!important;max-width:520px!important;height:72px!important;min-height:72px!important;
+    gap:6px!important;padding:5px 7px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    scroll-snap-type:x mandatory!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+    border:1px solid #e7e0f4!important;border-radius:22px!important;background:rgba(255,255,255,.96)!important;
+    box-shadow:0 12px 30px rgba(83,62,145,.16)!important
+  }
+  body.counselor-dashboard-active #counselor-bottom-nav.dashboard-section-nav::-webkit-scrollbar{display:none!important}
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab,
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-telecounseling-link{
+    display:flex!important;flex:0 0 68px!important;flex-direction:column!important;justify-content:center!important;
+    align-items:center!important;gap:5px!important;width:68px!important;min-width:68px!important;
+    height:60px!important;min-height:60px!important;padding:4px 2px!important;margin:0!important;
+    border:1px solid transparent!important;border-radius:15px!important;background:transparent!important;
+    color:#716b87!important;white-space:normal!important;overflow:visible!important;text-align:center!important;
+    scroll-snap-align:start!important
+  }
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab .dashboard-nav-icon,
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-telecounseling-link .dashboard-nav-icon{
+    display:grid!important;flex:0 0 23px!important;width:23px!important;height:23px!important;place-items:center!important
+  }
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab .dashboard-nav-icon svg,
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-telecounseling-link .dashboard-nav-icon svg{
+    display:block!important;width:21px!important;height:21px!important
+  }
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab .dashboard-nav-label,
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-telecounseling-link .dashboard-nav-label{
+    display:block!important;width:100%!important;max-width:100%!important;padding:0!important;
+    color:inherit!important;font-size:9px!important;font-weight:700!important;line-height:1.08!important;
+    text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important
+  }
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab[aria-selected="true"],
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-telecounseling-link{
+    color:#6242b5!important;background:linear-gradient(135deg,#f0eafe,#eef4ff)!important;
+    border-color:#e5ddf8!important;box-shadow:0 4px 12px rgba(118,86,201,.10)!important
+  }
+  body.counselor-dashboard-active .dashboard-section-content{
+    padding-bottom:calc(7.2rem + env(safe-area-inset-bottom))!important
+  }
+}
+
+/* Copilot becomes a full-screen, keyboard-safe workspace on compact phones. */
+@media(max-width:600px){
+  #general-ai-assistant-panel{
+    inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+    max-height:100dvh!important;min-height:0!important;border-radius:0!important;border:0!important
+  }
+  .gaa-head{padding:calc(12px + env(safe-area-inset-top)) 15px 12px}
+  .gaa-mark{width:38px;height:38px;flex-basis:38px;border-radius:14px;font-size:21px}
+  .gaa-head-copy strong{font-size:15px}
+  .gaa-general-badge{padding:7px 9px;font-size:10px}
+  .gaa-messages{padding:20px 15px;gap:13px}
+  .gaa-empty{padding:14px 0 20px}
+  .gaa-hero-mark{width:54px;height:54px;border-radius:19px;font-size:31px;margin-bottom:13px}
+  .gaa-empty>b{font-size:29px}
+  .gaa-suggestions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:22px}
+  .gaa-suggestion{min-height:43px;justify-content:flex-start;padding:9px 12px}
+  .gaa-message{max-width:94%;font-size:13px;padding:12px 14px}
+  .gaa-compose{width:calc(100% - 24px);padding:5px 0 calc(10px + env(safe-area-inset-bottom))}
+  .gaa-composer-shell{padding:12px 12px 9px;border-radius:20px}
+  .gaa-compose textarea{min-height:76px;max-height:25dvh;font-size:16px;resize:none}
+  .gaa-composer-tools{padding-top:6px}
+  .gaa-send{width:42px;height:42px;flex-basis:42px;border-radius:14px}
+  .gaa-compose-footer{align-items:flex-start;gap:6px;padding-top:8px}
+  .gaa-privacy-note{font-size:9px}
+  .gaa-clear{padding:6px 8px;font-size:9px}
+  .gaa-attachment-row input{width:100%}
+  .gaa-attachment-row span{font-size:9px}
+}
+@media(max-width:360px){
+  .gaa-general-badge{display:none}
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-section-tab,
+  body.counselor-dashboard-active #counselor-bottom-nav .dashboard-telecounseling-link{flex-basis:64px!important;width:64px!important;min-width:64px!important}
+}
+
+/* AI Copilot — tampilan 2026-12 */
+#general-ai-assistant-root #general-ai-assistant-panel{border-radius:24px!important;border:1px solid #ddd6fe!important;box-shadow:0 24px 60px rgba(30,27,75,.28)!important;background:#fbfaff!important;width:min(440px,calc(100vw - 20px))!important;overflow:hidden!important}
+#general-ai-assistant-root .gaa-head{background:linear-gradient(120deg,#1e1b4b,#5b21b6 60%,#0f766e)!important;color:#fff!important;border:0!important}
+#general-ai-assistant-root .gaa-head strong,#general-ai-assistant-root .gaa-head small,#general-ai-assistant-root .gaa-head .gaa-icon-btn,#general-ai-assistant-root .gaa-head .gaa-mark{color:#fff!important}
+#general-ai-assistant-root .gaa-head .gaa-mark,#general-ai-assistant-root .gaa-head .gaa-icon-btn{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.25)!important}
+#general-ai-assistant-root .gaa-general-badge{display:none!important}
+#general-ai-assistant-root .gaa-messages{background:linear-gradient(180deg,#fbfaff,#f4f7ff)!important}
+#general-ai-assistant-root .gaa-message{border-radius:18px!important;line-height:1.65!important;font-size:13.5px!important;overflow-wrap:anywhere;white-space:pre-wrap}
+#general-ai-assistant-root .gaa-message.user{background:linear-gradient(135deg,#6d28d9,#4f46e5)!important;color:#fff!important;border-bottom-right-radius:6px!important}
+#general-ai-assistant-root .gaa-message.assistant{background:#fff!important;color:#1f2547!important;border:1px solid #e7e5f7!important;border-bottom-left-radius:6px!important}
+#general-ai-assistant-root .gaa-composer-shell{border-radius:18px!important;border:1.5px solid #ddd6fe!important;background:#fff!important}
+#general-ai-assistant-root .gaa-composer-shell:focus-within{border-color:#7c3aed!important;box-shadow:0 0 0 4px rgba(124,58,237,.12)!important}
+#general-ai-assistant-root .gaa-web-toggle{display:flex;align-items:center;gap:8px;margin:8px 2px 0;font-size:12px;font-weight:700;color:#4c1d95;cursor:pointer}
+#general-ai-assistant-root .gaa-web-toggle{border:1px solid #ddd6fe;background:#fff;border-radius:999px;padding:7px 13px}
+#general-ai-assistant-root .gaa-web-toggle[aria-pressed="true"]{background:#6d28d9;color:#fff;border-color:#6d28d9}
+
+/* Ukuran ikon contoh pertanyaan dan tombol lampiran */
+#general-ai-assistant-root .gaa-suggestion svg{width:16px;height:16px;flex:0 0 16px}
+#general-ai-assistant-root .gaa-attachment-row label svg{width:16px;height:16px;flex:0 0 16px}
+#general-ai-assistant-root .gaa-attachment-row input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#general-ai-assistant-root .gaa-attachment-row label{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+#general-ai-assistant-root .gaa-attachment-row label:focus-within,#general-ai-assistant-root .gaa-attachment-row input:focus-visible+span{outline:2px solid #7c3aed}

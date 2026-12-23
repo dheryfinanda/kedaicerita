@@ -1,0 +1,174 @@
+name = "asesmen-klinis-app"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "ASESMEN_KV"
+id = "cef3a59013354006af1b046b2bb51047"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[r2_buckets]]
+binding = "DRAWING_PHOTOS"
+bucket_name = "ruangteduh-sesi-menggambar"
+
+[[previews.r2_buckets]]
+binding = "DRAWING_PHOTOS"
+bucket_name = "ruangteduh-sesi-menggambar-preview"
+
+[[durable_objects.bindings]]
+name = "CLIENT_ACCESS_LOCKS"
+class_name = "ClientAccessLock"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ClientAccessLock"]
+
+# Preserve the preview migration checkpoint without recreating the retired BillingLedger class.
+# This no-op v2 tag prevents Wrangler from replaying v1 against an existing ClientAccessLock namespace.
+[[migrations]]
+tag = "v2"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Compact per-provider allowlists keep this Worker within the 64-variable Free-plan limit.
+# Retired unused legacy flags are intentionally omitted; runtime defaults remain fail-closed.
+# Provider adapter registry. Client-data routing remains consent-gated in the Worker.
+APP_VERSION = "1.44"
+ANDROID_VERSION_CODE = "25"
+APP_ENV = "production"
+PREVIEW_AI_ISOLATED_ENABLED = "false"
+AI_ENABLED = "true"
+CLINICAL_GATE_ENABLED = "true"
+# Semua adapter AI aktif atas keputusan pemilik. Penyedia tanpa secret API otomatis dilewati.
+ACTIVE_AI_PROVIDERS = "gemini,grok,qwen,openrouter,xai"
+# Keputusan pemilik: allowlist DPA tidak lagi menjadi gerbang. Consent klien tetap wajib.
+CLINICAL_AI_CLINICAL_SCOPE_APPROVED_PROVIDERS = "qwen,openrouter,grok,xai"
+CLINICAL_AI_MEDIA_SCOPE_APPROVED_PROVIDERS = "qwen,grok"
+CLINICAL_AI_ALLOW_SENSITIVE_MEDIA = "true"
+AI_CLINICAL_CLOUDFLARE_LICENSE_APPROVED = "true"
+AI_CLINICAL_QWEN_LICENSE_APPROVED = "true"
+AI_CLINICAL_CLOUDFLARE_APPROVED = "true"
+AI_CLINICAL_CLOUDFLARE_MODEL_VALIDATED = "true"
+AI_CLINICAL_GROK_APPROVED = "true"
+AI_CLINICAL_GROK_MODEL_VALIDATED = "true"
+AI_CLINICAL_GEMINI_APPROVED = "false"
+AI_CLINICAL_GEMINI_MODEL_VALIDATED = "false"
+AI_CLINICAL_OPENROUTER_APPROVED = "true"
+AI_CLINICAL_OPENROUTER_MODEL_VALIDATED = "true"
+AI_CLINICAL_XAI_APPROVED = "true"
+AI_CLINICAL_XAI_MODEL_VALIDATED = "true"
+AI_CLINICAL_GROQ_APPROVED = "false"
+AI_CLINICAL_GROQ_MODEL_VALIDATED = "false"
+AI_CLINICAL_XAI_MODEL = "grok-4.7"
+CLINICAL_AI_PRIMARY_PROVIDER = "qwen"
+AI_CLINICAL_GEMINI_MODEL = "gemini-3.5-flash-lite"
+AI_CLINICAL_CLOUDFLARE_MODEL = "@cf/qwen/qwen3.8-27b"
+AI_CLINICAL_GROK_MODEL = "grok-4.7"
+AI_ASSISTANT_OPENAI_ENABLED = "true"
+AI_ASSISTANT_GEMINI_ENABLED = "true"
+AI_ASSISTANT_GROQ_ENABLED = "true"
+AI_ASSISTANT_OPENROUTER_ENABLED = "true"
+AI_ASSISTANT_OPENROUTER_MODEL = "openrouter/auto"
+AI_ASSISTANT_OPENROUTER_WEB_SEARCH_MODEL = "openrouter/auto"
+AI_ASSISTANT_AUTO_ORDER = "cloudflare,openrouter,openai,anthropic,groq,gemini"
+AI_ASSISTANT_CLOUDFLARE_MODEL = "@cf/openai/gpt-oss-20b"
+CLOUDFLARE_ACCOUNT_ID = "ce93322c6516395f79966d951d57ab99"
+
+AI_ASSISTANT_ANTHROPIC_ENABLED = "true"
+AI_ASSISTANT_GROQ_MODEL = "llama-3.3-70b-versatile"
+AI_ASSISTANT_CLOUDFLARE_ENABLED = "true"
+AI_ASSISTANT_OPENAI_MODEL = "gpt-4.1-mini"
+AI_ASSISTANT_ANTHROPIC_MODEL = "claude-haiku-5-5"
+AI_ASSISTANT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
+head_sampling_rate = 0.1
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+head_sampling_rate = 0.2
+persist = false
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.05
+persist = false
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+# Cloudflare Worker Previews are intentionally isolated from production.
+# They use a dedicated empty KV namespace and per-preview Durable Object storage.
+# No production secrets, client records, Cron triggers, or domains are inherited.
+[previews.vars]
+AI_ASSISTANT_CLOUDFLARE_MODEL = "@cf/openai/gpt-oss-20b"
+AI_ASSISTANT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+AI_ASSISTANT_ANTHROPIC_MODEL = "claude-haiku-5-5"
+AI_ASSISTANT_OPENAI_MODEL = "gpt-4.1-mini"
+AI_ASSISTANT_CLOUDFLARE_ENABLED = "false"
+AI_ASSISTANT_GROQ_MODEL = "llama-3.3-70b-versatile"
+AI_ASSISTANT_ANTHROPIC_ENABLED = "false"
+APP_VERSION = "1.44"
+ANDROID_VERSION_CODE = "25"
+APP_ENV = "preview"
+IS_PREVIEW = "true"
+PREVIEW_AI_ISOLATED_ENABLED = "false"
+AI_ENABLED = "true"
+CLINICAL_GATE_ENABLED = "true"
+ACTIVE_AI_PROVIDERS = ""
+# Preview tetap tanpa AI klinis agar data uji tidak tercampur data klien.
+CLINICAL_AI_CLINICAL_SCOPE_APPROVED_PROVIDERS = ""
+CLINICAL_AI_MEDIA_SCOPE_APPROVED_PROVIDERS = ""
+CLINICAL_AI_ALLOW_SENSITIVE_MEDIA = "false"
+AI_CLINICAL_CLOUDFLARE_LICENSE_APPROVED = "false"
+AI_CLINICAL_QWEN_LICENSE_APPROVED = "false"
+AI_CLINICAL_CLOUDFLARE_APPROVED = "false"
+AI_CLINICAL_CLOUDFLARE_MODEL_VALIDATED = "false"
+AI_CLINICAL_GROK_APPROVED = "false"
+AI_CLINICAL_GROK_MODEL_VALIDATED = "false"
+AI_CLINICAL_GEMINI_APPROVED = "false"
+AI_CLINICAL_GEMINI_MODEL_VALIDATED = "false"
+AI_CLINICAL_OPENROUTER_APPROVED = "false"
+AI_CLINICAL_OPENROUTER_MODEL_VALIDATED = "false"
+AI_CLINICAL_XAI_APPROVED = "false"
+AI_CLINICAL_XAI_MODEL_VALIDATED = "false"
+AI_CLINICAL_GROQ_APPROVED = "false"
+AI_CLINICAL_GROQ_MODEL_VALIDATED = "false"
+AI_CLINICAL_GEMINI_MODEL = "gemini-3.5-flash-lite"
+AI_CLINICAL_CLOUDFLARE_MODEL = "@cf/qwen/qwen3.8-27b"
+AI_CLINICAL_GROK_MODEL = "grok-4.7"
+AI_CLINICAL_OPENAI_MODEL = "gpt-4.1-mini"
+AI_ASSISTANT_OPENAI_ENABLED = "false"
+AI_ASSISTANT_GEMINI_ENABLED = "false"
+AI_ASSISTANT_GROQ_ENABLED = "false"
+AI_ASSISTANT_OPENROUTER_ENABLED = "false"
+AI_ASSISTANT_OPENROUTER_MODEL = "openrouter/auto"
+AI_ASSISTANT_OPENROUTER_WEB_SEARCH_MODEL = "openrouter/auto"
+AI_ASSISTANT_AUTO_ORDER = "cloudflare"
+CLOUDFLARE_ACCOUNT_ID = "preview-disabled"
+
+[[previews.kv_namespaces]]
+binding = "ASESMEN_KV"
+id = "7d0bd1b2f7fa4d19a3fcf76ee59a82dd"
+
+[[previews.durable_objects.bindings]]
+name = "CLIENT_ACCESS_LOCKS"
+class_name = "ClientAccessLock"
+
+[previews.ai]
+binding = "AI"
+
+[previews.version_metadata]
+binding = "CF_VERSION_METADATA"
+

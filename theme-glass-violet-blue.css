@@ -1,0 +1,226 @@
+/* Glass Violet–Cornflower theme for Asesmen Klinis & Konseling.
+   Visual-only overrides: preserve application behavior and semantic status colors. */
+:root {
+  color-scheme: light;
+  --bg-canvas: #ffffff;
+  --bg-surface-glass: rgba(255,255,255,.86);
+  --bg-surface-card: rgba(255,255,255,.92);
+  --bg-surface-soft-blue: rgba(100,149,237,.11);
+  --bg-surface-soft-violet: rgba(143,20,184,.09);
+  --color-cornflower: #6495ed;
+  --color-cornflower-deep: #4376d8;
+  --color-violet: #8f14b8;
+  --color-violet-deep: #6e0d8e;
+  --border-cornflower: rgba(100,149,237,.36);
+  --border-violet: rgba(143,20,184,.32);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --theme-shadow-blue: 0 12px 32px rgba(100,149,237,.09);
+  --theme-shadow-violet: 0 4px 14px rgba(143,20,184,.06);
+}
+html, body {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(100,149,237,.22), transparent 36%),
+    radial-gradient(circle at 92% 16%, rgba(143,20,184,.18), transparent 38%),
+    radial-gradient(circle at 78% 88%, rgba(100,149,237,.16), transparent 42%),
+    radial-gradient(circle at 18% 86%, rgba(143,20,184,.12), transparent 40%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+}
+body { min-height:100vh; }
+.glass-panel, .theme-glass-panel {
+  background:var(--bg-surface-glass) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(130%);
+  backdrop-filter:blur(14px) saturate(130%);
+  border:1px solid var(--border-cornflower) !important;
+  box-shadow:var(--theme-shadow-blue),var(--theme-shadow-violet) !important;
+}
+.glass-card, .theme-glass-card {
+  background:var(--bg-surface-card) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(125%);
+  backdrop-filter:blur(10px) saturate(125%);
+  border:1px solid rgba(100,149,237,.25) !important;
+  box-shadow:0 6px 18px rgba(15,23,42,.045) !important;
+}
+.glass-card:hover, .theme-glass-card:hover { border-color:var(--border-violet) !important; }
+.glass-input, .theme-input,
+input[type="text"].theme-input, input[type="password"].theme-input,
+textarea.theme-input, select.theme-input {
+  background:rgba(255,255,255,.94) !important;
+  border:1px solid rgba(100,149,237,.42) !important;
+  color:var(--text-primary) !important;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.glass-input:focus, .theme-input:focus {
+  outline:none;
+  border-color:var(--color-violet) !important;
+  box-shadow:0 0 0 3px rgba(143,20,184,.14) !important;
+}
+.glass-pill-btn {
+  background:rgba(255,255,255,.82) !important;
+  border-color:var(--border-cornflower) !important;
+  color:var(--text-secondary);
+}
+.accent-cornflower-text { color:var(--color-cornflower-deep) !important; }
+.accent-violet-text, .text-indigo-700 { color:var(--color-violet) !important; }
+.badge-psych-violet, [data-accent="psych-violet"] {
+  background:var(--color-violet) !important; color:#fff !important;
+  border:1px solid rgba(255,255,255,.35);
+}
+.badge-soft-violet {
+  background:var(--bg-surface-soft-violet) !important;
+  color:var(--color-violet-deep) !important; border:1px solid var(--border-violet) !important;
+}
+.badge-soft-blue {
+  background:var(--bg-surface-soft-blue) !important;
+  color:var(--color-cornflower-deep) !important; border:1px solid var(--border-cornflower) !important;
+}
+.btn-brand-gradient {
+  background:linear-gradient(135deg,var(--color-cornflower),var(--color-violet)) !important;
+  color:#fff !important; border:1px solid rgba(255,255,255,.45) !important;
+  box-shadow:0 6px 18px rgba(143,20,184,.18);
+}
+.btn-cornflower-solid, [data-accent="cornflower"] {
+  background:var(--color-cornflower) !important; color:#fff !important;
+}
+.btn-cornflower-solid:hover { background:var(--color-cornflower-deep) !important; }
+.tab-active-violet, .dashboard-section-tab[aria-selected="true"] {
+  color:var(--color-violet) !important; border-bottom-color:var(--color-violet) !important;
+  font-weight:700;
+}
+.progress-bar-brand { background:linear-gradient(90deg,var(--color-cornflower),var(--color-violet)) !important; }
+.dashboard-section-nav, #counselor-bottom-nav {
+  background:rgba(255,255,255,.86) !important;
+  border:1px solid var(--border-cornflower) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(135%) !important;
+  backdrop-filter:blur(16px) saturate(135%) !important;
+  box-shadow:0 12px 28px rgba(15,23,42,.09) !important;
+}
+.dashboard-section-tab[aria-selected="true"], #counselor-bottom-nav button[aria-current="page"] {
+  background:linear-gradient(135deg,var(--color-cornflower),var(--color-violet)) !important;
+  color:#fff !important; border-color:transparent !important;
+}
+#clinician-report-panel {
+  --dash-navy:#0f172a; --dash-teal:var(--color-cornflower);
+  --dash-teal-dark:var(--color-cornflower-deep); --dash-ink:#0f172a; --dash-muted:#64748b;
+  color:var(--text-primary) !important;
+}
+#clinician-report-panel > .glass-panel,
+#clinician-report-panel > div > .glass-panel,
+#clinician-report-panel .dashboard-section-panel .glass-panel,
+#clinician-report-panel #clients-results-panel,
+#clinician-report-panel #client-result-detail > section {
+  background:rgba(255,255,255,.86) !important;
+  border:1px solid var(--border-cornflower) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(130%) !important;
+  backdrop-filter:blur(14px) saturate(130%) !important;
+  box-shadow:var(--theme-shadow-blue),var(--theme-shadow-violet) !important;
+}
+#clinician-report-panel .glass-card,
+#clinician-report-panel .dashboard-section-panel .rounded-xl.border,
+#clinician-report-panel #clients-results-list button,
+#clinician-report-panel #client-result-detail .bg-slate-50 {
+  background:rgba(255,255,255,.91) !important;
+  border-color:rgba(100,149,237,.25) !important;
+  -webkit-backdrop-filter:blur(10px) !important; backdrop-filter:blur(10px) !important;
+  box-shadow:0 6px 18px rgba(15,23,42,.045) !important;
+}
+#clinician-report-panel .dashboard-hero {
+  background:linear-gradient(120deg,#4376d8 0%,#6495ed 48%,#8f14b8 100%) !important;
+  border:1px solid rgba(255,255,255,.45) !important; color:#fff !important;
+}
+#clinician-report-panel .dashboard-hero p,
+#clinician-report-panel .dashboard-hero .dashboard-eyebrow { color:rgba(255,255,255,.9) !important; }
+#clinician-report-panel button[class*="bg-cornflower"],
+#clinician-report-panel .dashboard-section-panel button[class*="bg-\\[\\#142B4A\\]"] {
+  background:var(--color-cornflower) !important; color:#fff !important;
+}
+#clinician-report-panel .text-cornflower-deep { color:var(--color-cornflower-deep) !important; }
+#clinician-report-panel .text-slate-900 { color:var(--text-primary) !important; }
+#clinician-report-panel .glass-input,
+#clinician-report-panel input:not([type=checkbox]):not([type=radio]),
+#clinician-report-panel select, #clinician-report-panel textarea {
+  background:rgba(255,255,255,.94) !important;
+  border:1px solid rgba(100,149,237,.38) !important;
+}
+#clinician-report-panel .glass-input:focus,
+#clinician-report-panel input:focus, #clinician-report-panel select:focus,
+#clinician-report-panel textarea:focus {
+  border-color:var(--color-violet) !important;
+  box-shadow:0 0 0 3px rgba(143,20,184,.13) !important;
+}
+/* Affirmative-care module: violet is identity/active-state accent, not a risk score. */
+#lgbtq-affirmative-questionnaire .text-indigo-700,
+#lgbtq-affirmative-questionnaire [class*="text-indigo-"] { color:var(--color-violet) !important; }
+#lgbtq-affirmative-questionnaire [class*="border-indigo-"] { border-color:var(--border-violet) !important; }
+#lgbtq-affirmative-questionnaire [class*="bg-indigo-50"] { background:var(--bg-surface-soft-violet) !important; }
+#lgbtq-affirmative-questionnaire [class*="bg-indigo-600"] {
+  background:var(--color-violet) !important; color:#fff !important;
+}
+.text-cornflower-deep { color:var(--color-cornflower-deep); }
+.border-cornflower { border-color:var(--border-cornflower); }
+:focus-visible { outline-color:rgba(143,20,184,.55); outline-offset:2px; }
+@media (max-width:768px) {
+  html,body { background-attachment:scroll; }
+  .glass-panel,.theme-glass-panel { -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+}
+@media print {
+  html,body {
+    background:#fff !important; background-image:none !important;
+    background-attachment:initial !important; color:#000 !important;
+  }
+  .glass-panel,.glass-card,.glass-input,.glass-pill-btn,
+  .theme-glass-panel,.theme-glass-card {
+    background:#fff !important; -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important; box-shadow:none !important;
+    border-color:#cbd5e1 !important;
+  }
+  .dashboard-hero { background:#fff !important; color:#000 !important; box-shadow:none !important; }
+}
+
+/* Explicitly replace legacy green dashboard canvas while preserving uploaded wallpaper. */
+body.counselor-dashboard-active {
+  background-color:#fff !important;
+  background-image:
+    radial-gradient(circle at 8% 12%,rgba(100,149,237,.22),transparent 36%),
+    radial-gradient(circle at 92% 16%,rgba(143,20,184,.18),transparent 38%),
+    radial-gradient(circle at 78% 88%,rgba(100,149,237,.16),transparent 42%),
+    radial-gradient(circle at 18% 86%,rgba(143,20,184,.12),transparent 40%) !important;
+  background-attachment:fixed !important;
+}
+body:not(.wallpaper-active):not(.counselor-dashboard-active) {
+  background-color:#fff !important;
+  background-image:
+    radial-gradient(circle at 8% 12%,rgba(100,149,237,.22),transparent 36%),
+    radial-gradient(circle at 92% 16%,rgba(143,20,184,.18),transparent 38%),
+    radial-gradient(circle at 78% 88%,rgba(100,149,237,.16),transparent 42%),
+    radial-gradient(circle at 18% 86%,rgba(143,20,184,.12),transparent 40%) !important;
+}
+#lgbtq-affirmative-section [class*="text-indigo-"] { color:var(--color-violet) !important; }
+#lgbtq-affirmative-section [class*="border-indigo-"] { border-color:var(--border-violet) !important; }
+#lgbtq-affirmative-section [class*="bg-indigo-50"] { background:var(--bg-surface-soft-violet) !important; }
+#lgbtq-affirmative-section [class*="bg-indigo-600"] { background:var(--color-violet) !important;color:#fff !important; }
+#counselor-bottom-nav button[aria-current="page"] { color:#fff !important; }
+@media print {
+  body.counselor-dashboard-active,body:not(.wallpaper-active) {
+    background:#fff !important;background-image:none !important;
+  }
+}
+
+/* Client questionnaire privacy controls: active only for signed client-link views. */
+body.client-questionnaire-protected,
+body.client-questionnaire-protected *,
+body.client-questionnaire-protected *::before,
+body.client-questionnaire-protected *::after {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+body.client-questionnaire-protected input,
+body.client-questionnaire-protected textarea,
+body.client-questionnaire-protected [contenteditable="true"] {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}

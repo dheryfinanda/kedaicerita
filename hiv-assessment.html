@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Kuesioner HIV & Psikososial — Asesmen Klinis</title>
+  <style>
+    :root{--blue:#6495ed;--purple:#8f14b8;--ink:#17233a;--muted:#66748a;--line:rgba(100,149,237,.24);--glass:rgba(255,255,255,.9)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 8% 8%,rgba(100,149,237,.18),transparent 38%),radial-gradient(circle at 90% 12%,rgba(143,20,184,.13),transparent 40%),#f7f9ff;padding:18px 14px max(28px,env(safe-area-inset-bottom))}
+    .shell{width:min(760px,100%);margin:auto}.glass{background:var(--glass);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 34px rgba(66,93,150,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:clamp(16px,4vw,26px);margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;font-weight:900;font-size:18px;flex:none}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#7040a6}.title{font-size:clamp(21px,5vw,29px);line-height:1.2;margin:7px 0 6px;font-weight:850}.subtitle{margin:0;color:var(--muted);font-size:13px}
+    .notice{border:1px solid #c6d8ff;background:#f2f6ff;border-radius:14px;padding:13px 14px;font-size:13px;color:#304768}.notice strong{color:#233d64}.notice.warning{border-color:#f0d39a;background:#fff9eb;color:#735019}
+    .pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:#f1eaff;color:#6d28a0;font-size:11px;font-weight:800}
+    .progress-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px}.track{height:8px;background:#e7ecf6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:99px;transition:width .2s ease}
+    .section{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7440a4;margin-bottom:8px}.question{font-size:19px;line-height:1.4;font-weight:750;margin:0 0 16px}
+    .options{display:grid;gap:9px}.option{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid #dce5f4;background:white;border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s}.option:has(input:checked){border-color:#8f14b8;background:#f7f0ff}.option input{width:19px;height:19px;margin:2px 0 0;accent-color:#8f14b8;flex:none}.option span{font-size:14px}
+    .grid-row{border:1px solid #dce5f4;background:white;border-radius:14px;padding:12px;margin-bottom:9px}.grid-row p{font-weight:650;font-size:14px;margin:0 0 9px}.grid-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.grid-options label{font-size:12px;display:flex;align-items:center;gap:6px;background:#f8faff;border:1px solid #e6ecf7;padding:8px;border-radius:10px}.grid-options input{accent-color:#8f14b8}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.btn{border:0;border-radius:13px;padding:12px 16px;font:700 13px inherit;cursor:pointer;min-height:45px}.primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;box-shadow:0 7px 17px rgba(116,59,167,.18)}.secondary{border:1px solid #d4def0;background:white;color:#4a5870}.quiet{border:1px solid transparent;background:#f1f4fa;color:#58647a}.btn:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin-top:10px;color:var(--muted);font-size:12px}.status.error{color:#b42318}.status.success{color:#14724b}
+    label.consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;margin:14px 0}.consent input{margin-top:3px;accent-color:#8f14b8;width:18px;height:18px}
+    .footer{font-size:11px;text-align:center;color:#7b8799;margin-top:18px}
+    @media(max-width:460px){body{padding:12px 10px 24px}.glass{border-radius:18px}.grid-options{grid-template-columns:1fr}.actions .btn{flex:1 1 100%}.question{font-size:17px}}
+  </style>
+  <link rel="stylesheet" href="./questionnaire-ui.css?v=20261212-no-prev-v1">
+  <link rel="stylesheet" href="theme-glass-light.css?v=20261213-glass-light-v1" />
+</head>
+<body class="questionnaire-ui-active">
+  <main class="shell qf-flow-shell">
+    <section class="glass qf-flow-header">
+      <div class="brand"><div class="mark">AK</div><div><div class="eyebrow">KedaiCerita</div><p class="subtitle">Instrumen HIV & Psikososial</p></div></div>
+      <h1 id="page-title" class="title">Memeriksa tautan kuesioner…</h1>
+      <p id="page-subtitle" class="subtitle">Mohon tunggu sebentar.</p>
+    </section>
+    <section id="notice" class="notice" hidden></section>
+    <section id="consent-panel" class="glass" hidden>
+      <span id="instrument-pill" class="pill"></span>
+      <h2 class="title" style="font-size:20px">Persetujuan partisipasi</h2>
+      <p id="consent-description" class="subtitle"></p>
+      <div class="notice" style="margin-top:14px">
+        <strong>Privasi dan penggunaan data.</strong> Jawaban akan disimpan pada catatan dengan ID klien yang tercantum dalam tautan ini. Karena terhubung ke ID klien, pengisian ini bersifat rahasia/pseudonim dan <strong>bukan anonim sepenuhnya</strong>. Akses dibatasi melalui tautan khusus: K1 berlaku 24 jam dan K2 berlaku 7 hari; semua tautan terikat pada perangkat pertama yang digunakan.
+      </div>
+      <p class="subtitle" style="margin-top:12px">Partisipasi bersifat sukarela. Bila ada pertanyaan yang membuat Anda tidak nyaman, simpan jeda dan hubungi konselor. Hasil tidak akan dihitung atau dikirim sebagai asesmen lengkap sebelum seluruh butir terisi. Kuesioner ini bukan diagnosis dan tidak menggantikan pemeriksaan medis atau penilaian profesional.</p>
+      <label class="consent"><input id="accept-consent" type="checkbox"><span>Saya telah membaca penjelasan tersebut dan bersedia berpartisipasi secara sukarela.</span></label>
+      <div class="actions"><button id="begin-btn" type="button" class="btn primary">Mulai mengisi</button></div>
+      <p id="consent-status" class="status" role="status"></p>
+    </section>
+    <section id="quiz-panel" class="glass qf-question-card" hidden>
+      <div class="progress-row qf-progress-meta"><span id="progress-label">Pertanyaan 1 dari 21</span><span class="flex gap-3"><span id="progress-percent">0%</span><span id="save-indicator" aria-live="polite">Belum tersimpan</span></span></div>
+      <div class="track qf-progress-track" role="progressbar" aria-label="Progres pengisian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill" class="fill qf-progress-bar"></div></div>
+      <div style="margin-top:20px"><div id="question-section" class="section"></div><h2 id="question-title" class="question qf-question-title"></h2><div id="question-content" class="qf-option-list"></div></div>
+      <div class="actions qf-navigation">
+        <button id="skip-btn" type="button" class="btn quiet" hidden aria-hidden="true" tabindex="-1">Lewati</button>
+        <button id="next-btn" type="button" class="btn primary qf-button qf-button-primary">Berikutnya</button>
+        <button id="finish-btn" type="button" class="btn primary qf-button qf-button-primary" hidden>Kirim jawaban</button>
+      </div>
+      <p id="quiz-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section id="done-panel" class="glass" hidden>
+      <span class="pill">Pengiriman diterima</span>
+      <h2 class="title" style="font-size:23px">Terima kasih telah berpartisipasi.</h2>
+      <p id="done-copy" class="subtitle">Jawaban telah diterima dan disimpan untuk ditinjau pemeriksa.</p>
+      <div id="safety-guidance" class="notice warning" hidden style="margin-top:14px">Respons Anda memerlukan tindak lanjut manusia secara langsung. Kuesioner ini tidak dapat menilai keselamatan saat ini. Jangan menunggu notifikasi aplikasi: segera hubungi konselor/tenaga profesional dan, bila Anda merasa berada dalam bahaya, minta bantuan orang tepercaya serta layanan darurat setempat.</div>
+      <section id="k2-psychoeducation" hidden style="margin-top:16px" aria-labelledby="k2-psycho-title">
+        <span class="pill">Lembar Psikoedukasi Otomatis • Kuesioner 2</span>
+        <h3 id="k2-psycho-title" style="font-size:18px;font-weight:800;margin:12px 0 8px">Fakta Medis HIV & Pengobatan Antiretroviral (ARV)</h3>
+        <div class="notice">
+          <strong>HIV tidak menular melalui kontak sosial sehari-hari.</strong>
+          Berjabat tangan, berpelukan, berbagi alat makan, menggunakan toilet bersama, keringat, maupun gigitan nyamuk tidak menularkan HIV.
+        </div>
+        <div class="notice" style="margin-top:9px">
+          <strong>Prinsip U=U (Undetectable = Untransmittable).</strong>
+          Orang dengan HIV yang patuh mengonsumsi ARV setiap hari hingga jumlah virusnya tidak terdeteksi dalam darah tidak akan menularkan HIV secara seksual kepada pasangannya.
+        </div>
+        <div class="notice" style="margin-top:9px">
+          <strong>Stigma menghambat pencegahan dan pengobatan.</strong>
+          Sikap menghakimi atau mengucilkan ODHIV maupun kelompok rentan, termasuk komunitas LGBTQ+, dapat membuat orang takut melakukan tes HIV dan enggan mengakses pengobatan. Dukungan sosial yang inklusif membantu pengendalian epidemi HIV.
+        </div>
+        <p class="subtitle" style="margin-top:10px">Informasi ini merupakan edukasi kesehatan publik, bukan penilaian medis individual. Untuk pertanyaan terkait kondisi atau terapi pribadi, konsultasikan dengan tenaga kesehatan.</p>
+      </section>
+    </section>
+    <p class="footer">Asesmen Klinis • Jawaban tidak digunakan untuk menetapkan diagnosis secara otomatis.</p>
+  </main>
+  <script src="./questionnaire-ui.js?v=20261212-no-prev-v1"></script>
+  <script src="hiv-psychosocial-core.js?v=20261221-k1-q09-na-v1"></script>
+  <script src="hiv-psychosocial-client.js?v=20261221-k1-q09-na-v1"></script>
+</body>
+</html>

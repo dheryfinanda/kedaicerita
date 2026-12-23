@@ -1,0 +1,27 @@
+name: Deterministic Clinical Draft Checks
+
+on:
+  push:
+    branches:
+      - feat/deterministic-six-part-analysis
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --input-type=module --check < worker.js
+      - name: Run synthetic-data tests
+        run: node --test tests/clinical-deterministic-draft.test.js

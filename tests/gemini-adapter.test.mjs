@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {geminiProviderStatus,callGeminiClinicalModel,GEMINI_DEFAULT_MODEL} from "../gemini-adapter.js";
+test("Gemini remains blocked until server gates and credential are ready",()=>{
+ assert.equal(geminiProviderStatus({}),"blocked_external_providers_disabled");
+ assert.equal(geminiProviderStatus({AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED:"true"}),"blocked_pending_clinical_data_processing_approval");
+ assert.equal(geminiProviderStatus({AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED:"true",AI_GEMINI_CLINICAL_APPROVED:"true"}),"blocked_pending_model_validation");
+ assert.equal(geminiProviderStatus({AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED:"true",AI_GEMINI_CLINICAL_APPROVED:"true",AI_GEMINI_MODEL_VALIDATED:"true"}),"blocked_not_selected_as_provider");
+ assert.equal(geminiProviderStatus({AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED:"true",AI_GEMINI_CLINICAL_APPROVED:"true",AI_GEMINI_MODEL_VALIDATED:"true",AI_CLINICAL_PRIMARY_PROVIDER:"gemini"}),"blocked_missing_credential");
+ assert.equal(geminiProviderStatus({AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED:"true",AI_GEMINI_CLINICAL_APPROVED:"true",AI_GEMINI_MODEL_VALIDATED:"true",AI_CLINICAL_PRIMARY_PROVIDER:"gemini",GEMINI_API_KEY:"test"}),"ready_client_consent_still_required");
+});
+test("Gemini model ID is the configured multimodal model",()=>assert.equal(GEMINI_DEFAULT_MODEL,"gemini-3.5-flash-lite"));
+test("kill switch blocks before network",async()=>{const old=globalThis.fetch;let called=false;globalThis.fetch=async()=>{called=true;};try{await assert.rejects(callGeminiClinicalModel({AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED:"false",AI_GEMINI_CLINICAL_APPROVED:"true",AI_GEMINI_MODEL_VALIDATED:"true",AI_CLINICAL_PRIMARY_PROVIDER:"gemini",GEMINI_API_KEY:"test"},"sys","x"),e=>e.code==="GEMINI_PROVIDER_NOT_READY");assert.equal(called,false);}finally{globalThis.fetch=old;}});
+test("Gemini sends base64 image as inlineData and parses text",async()=>{const old=globalThis.fetch;let sent,url;globalThis.fetch=async(u,i)=>{url=u;sent=JSON.parse(i.body);return new Response(JSON.stringify({modelVersion:"gemini-test",candidates:[{finishReason:"STOP",content:{parts:[{text:"Pengamatan sintetis."}]}}]}),{status:200});};try{const env={AI_CLINICAL_EXTERNAL_PROVIDERS_ENABLED:"true",AI_GEMINI_CLINICAL_APPROVED:"true",AI_GEMINI_MODEL_VALIDATED:"true",AI_CLINICAL_PRIMARY_PROVIDER:"cloudflare",GEMINI_API_KEY:"test",GEMINI_MODEL:"gemini-3.5-flash-lite"};const r=await callGeminiClinicalModel(env,"system",[{type:"image",source:{type:"base64",media_type:"image/webp",data:"UklGRg=="}},{type:"text",text:"synthetic"}],{allowParallel:true});assert.equal(r.text,"Pengamatan sintetis.");assert.match(url,/gemini-3.5-flash-lite:generateContent/);assert.deepEqual(sent.contents[0].parts[0].inlineData,{mimeType:"image/webp",data:"UklGRg=="});}finally{globalThis.fetch=old;}});

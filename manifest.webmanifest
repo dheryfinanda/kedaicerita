@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "KedaiCerita",
+  "short_name": "KedaiCerita",
+  "description": "Aplikasi asesmen klinis dan dukungan konseling.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#5B3FA0",
+  "icons": [
+    {
+      "src": "/assets/logo-asesmen-klinis.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

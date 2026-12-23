@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="id" class="loading">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style id="ruangteduh-splash-critical">
+    html.loading .app-content {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .app-content {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 420ms ease;
+    }
+    #ruangteduh-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(100,149,237,.20), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(91,63,160,.12), transparent 45%),
+        linear-gradient(135deg, #EEF4FF 0%, #F5EFFB 52%, #FFFFFF 100%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 420ms ease, visibility 420ms ease;
+    }
+    #ruangteduh-splash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #ruangteduh-splash .splash-mark {
+      width: 104px;
+      height: 104px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #E3DDF5;
+      box-shadow: 0 14px 36px rgba(91,63,160,.12), inset 0 1px 0 rgba(255,255,255,.9);
+      animation: ruangteduh-leaf-pulse 1.8s ease-in-out infinite;
+    }
+    #ruangteduh-splash svg { width: 66px; height: 66px; display: block; }
+    @keyframes ruangteduh-leaf-pulse {
+      0%, 100% { transform: scale(1); opacity: .88; }
+      50% { transform: scale(1.055); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #ruangteduh-splash .splash-mark { animation: none !important; }
+      #ruangteduh-splash, .app-content { transition: none !important; }
+    }
+  </style>
+  <noscript>
+    <style>
+      html.loading .app-content { opacity: 1 !important; visibility: visible !important; }
+      #ruangteduh-splash { display: none !important; }
+    </style>
+  </noscript>
+  <script id="ruangteduh-splash-controller">
+    (function () {
+      "use strict";
+      var completed = false;
+      var fallbackTimer = window.setTimeout(revealPage, 3000);
+
+      function revealPage() {
+        if (completed) return;
+        completed = true;
+        window.clearTimeout(fallbackTimer);
+        document.documentElement.classList.remove("loading");
+        var splash = document.getElementById("ruangteduh-splash");
+        if (splash) {
+          splash.classList.add("is-hidden");
+          window.setTimeout(function () {
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+          }, 450);
+        }
+      }
+
+      var fontsReady = (document.fonts && document.fonts.ready)
+        ? document.fonts.ready.catch(function () {})
+        : Promise.resolve();
+
+      window.addEventListener("load", function () {
+        fontsReady.then(function () {
+          window.setTimeout(revealPage, 100);
+        });
+      }, { once: true });
+    })();
+  </script>
+  <meta name="theme-color" content="#5B3FA0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style id="initial-view-guard">
+    /* Prevent the client questionnaire/identity form flashing before app.js selects a route. */
+    html:not(.app-view-ready) #view-portal,
+    html:not(.app-view-ready) #view-consent,
+    html:not(.app-view-ready) #view-lgbtq,
+    html:not(.app-view-ready) #view-quiz,
+    html:not(.app-view-ready) #view-done,
+    html:not(.app-view-ready) #view-clinician { display:none !important; }
+    html:not(.app-view-ready):not(.client-entry) #view-clinician { display:block !important; }
+    html:not(.app-view-ready):not(.client-entry) #app-topbar { display:none !important; }
+  
+  .client-summary-sheet{font-family:Inter,system-ui,sans-serif;background:#fff;color:#1e293b;max-width:210mm;margin:0 auto;padding:14mm 16mm;border:1px solid #dbe4f0;border-radius:14px;box-sizing:border-box;font-size:10pt;line-height:1.55}
+  .client-summary-print-header{background:linear-gradient(135deg,rgba(100,149,237,.12),rgba(143,20,184,.10));border-left:4px solid #8f14b8;border-radius:10px;padding:14px 16px;margin-bottom:14px;position:relative}
+  .client-summary-print-header h1{font-size:16pt;font-weight:750;margin:0;color:#1e1b4b}.client-summary-print-header p{margin:4px 0;color:#475569}.client-summary-print-header span{font-size:8pt;color:#6b21a8;font-weight:700}
+  .client-summary-print-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:14px}
+  .client-summary-print-meta p{margin:0}.client-summary-sheet section{margin:0 0 12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;break-inside:avoid}.client-summary-sheet h2{font-size:11pt;color:#8f14b8;font-weight:750;margin:0 0 7px}.client-summary-sheet h3{font-size:9.5pt;font-weight:700;margin:7px 0 3px}.client-summary-sheet p{white-space:pre-wrap;margin:3px 0}.client-summary-sheet ul{padding-left:19px;margin:4px 0 8px}.client-summary-sheet li{margin:2px 0;white-space:pre-wrap}.client-summary-print-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.client-summary-sheet footer{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;font-size:8.5pt;break-inside:avoid}.client-summary-print-sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}.client-summary-print-sign div{border-top:1px solid #94a3b8;padding-top:6px;min-height:38px}
+  @media(max-width:640px){.client-summary-print-meta,.client-summary-print-grid,.client-summary-print-sign{grid-template-columns:1fr}}
+  @media print{@page{size:A4 portrait;margin:12mm}body *{visibility:hidden!important}#client-summary-print-area,#client-summary-print-area *{visibility:visible!important}#client-summary-print-area{display:block!important;position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}#client-summary-print-area section{break-inside:avoid}html,body{background:#fff!important}}
+  /* Clinical report workflow: white / cornflower / violet glassmorphism */
+  .report-workflow-wrapper{display:flex;flex-direction:column;gap:14px;color:#1e2433}
+  .report-workflow-wrapper .glass-card,.report-modal-card{background:rgba(255,255,255,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(100,149,237,.25);border-radius:18px;padding:16px 18px;box-shadow:0 10px 28px rgba(100,149,237,.10)}
+  .status-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .status-left{display:flex;flex-direction:column;gap:6px;min-width:220px}
+  .status-badge{display:inline-flex;align-items:center;width:fit-content;padding:6px 13px;border-radius:999px;font-size:.78rem;font-weight:750;background:linear-gradient(135deg,rgba(100,149,237,.16),rgba(139,92,246,.16));color:#8f14b8;border:1px solid rgba(139,92,246,.3)}
+  .status-badge[data-status="final"]{background:linear-gradient(135deg,#6495ed,#8f14b8);color:#fff;border-color:transparent}
+  .status-badge[data-status="reopened_draft"]{background:rgba(245,158,11,.14);color:#92400e;border-color:rgba(245,158,11,.4)}
+  .status-subtext,.panel-subtitle{margin:0;font-size:.83rem;color:#5c667a;line-height:1.45}
+  .status-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .report-btn{border:1px solid transparent;border-radius:11px;padding:9px 13px;font-size:.82rem;font-weight:650;cursor:pointer;transition:transform .15s ease,opacity .15s ease}
+  .report-btn:active:not(:disabled){transform:scale(.98)}.report-btn:disabled{opacity:.45;cursor:not-allowed}
+  .report-btn-primary{background:linear-gradient(135deg,#6495ed,#8f14b8);color:#fff;box-shadow:0 6px 16px rgba(143,20,184,.2)}
+  .report-btn-secondary{background:rgba(100,149,237,.13);color:#1e2433;border-color:rgba(100,149,237,.3)}
+  .report-btn-outline{background:#fff;color:#8f14b8;border-color:rgba(143,20,184,.35)}
+  .critical-panel{border-color:rgba(220,38,38,.3)!important}
+  .critical-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .panel-title{margin:0;font-size:.98rem;font-weight:750;color:#1e2433}
+  .count-pill{padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700;background:rgba(220,38,38,.08);color:#991b1b;border:1px solid rgba(220,38,38,.3);white-space:nowrap}
+  .critical-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+  .critical-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(220,38,38,.07);border:1px solid rgba(220,38,38,.28);font-size:.84rem;color:#991b1b}
+  .critical-item input,.ack-checkbox-row input{margin-top:2px;accent-color:#8f14b8;width:16px;height:16px;flex-shrink:0}
+  .critical-empty{padding:10px 12px;border-radius:12px;background:rgba(100,149,237,.08);font-size:.83rem;color:#5c667a}
+  .ack-checkbox-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.22);font-size:.83rem;line-height:1.45;cursor:pointer}
+  .report-modal-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.5);backdrop-filter:blur(6px)}
+  .report-modal-backdrop[hidden]{display:none!important}
+  .report-modal-card{width:100%;max-width:540px;max-height:90vh;overflow:auto;background:#fff;padding:20px}
+  .report-modal-body{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+  .summary-box{margin:0;padding:12px;border-radius:12px;background:rgba(100,149,237,.08);border:1px solid rgba(100,149,237,.22);font: .82rem/1.5 inherit;white-space:pre-wrap}
+  .warning-box{padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);color:#92400e;font-size:.82rem}
+  .examiner-field{display:flex;flex-direction:column;gap:6px}.field-input{width:100%;box-sizing:border-box;border:1px solid rgba(100,149,237,.35);border-radius:11px;padding:10px 12px}
+  .field-input:focus{outline:2px solid rgba(139,92,246,.25);border-color:#8f14b8}
+  .modal-footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+  @media(max-width:640px){.status-actions{width:100%}.status-actions .report-btn{flex:1 1 100%}.critical-header{flex-direction:column}.report-modal-card{padding:16px}}
+
+  
+#integrated-results-host{display:block;width:100%;min-width:0}
+</style>
+  <link rel="stylesheet" href="questionnaire-ui.css?v=20261213-responsive-v1">
+  <link rel="stylesheet" href="telehealth-dashboard.css?v=3">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var clientId = (params.get("client") || params.get("clientId") || "").trim();
+        var accessToken = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("access") || "";
+        // Only signed client-share links may enter the client questionnaire flow.
+        // A stale client/clientId query parameter alone must never bypass counselor login.
+        var hasAuthorizedClientLink = Boolean(clientId && /^[A-Za-z0-9_-]{24,256}$/.test(accessToken));
+        if (hasAuthorizedClientLink) document.documentElement.classList.add("client-entry");
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="/assets/logo-asesmen-klinis.png" />
+  <link rel="apple-touch-icon" href="/assets/logo-asesmen-klinis.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="KedaiCerita" />
+  <title>KedaiCerita – Masuk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cornflower: {
+              DEFAULT: '#6495ED',
+              light: '#EEF4FF',
+              soft: '#DCE8FD',
+              dark: '#4173D4',
+              deep: '#274F9E'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { overscroll-behavior-x: none; }
+    body { touch-action: pan-y pinch-zoom; }
+    body {
+      background-color: #F4F8FF;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(100, 149, 237, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 88% 20%, rgba(65, 115, 212, 0.20) 0%, transparent 48%),
+        radial-gradient(circle at 50% 90%, rgba(100, 149, 237, 0.22) 0%, transparent 52%),
+        linear-gradient(180deg, #FFFFFF 0%, #EEF4FF 100%);
+      background-attachment: fixed;
+      color: #1E293B;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.86);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.80), rgba(238, 244, 255, 0.64));
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 12px 32px -8px rgba(39, 79, 158, 0.12),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.84);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.76), rgba(220, 232, 253, 0.50));
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
+      backdrop-filter: blur(12px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 8px 20px -6px rgba(39, 79, 158, 0.10),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.80);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.75);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(100, 149, 237, 0.35);
+    }
+
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #6495ED;
+      box-shadow: 0 0 0 3px rgba(100, 149, 237, 0.22);
+    }
+
+    .glass-pill-btn {
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(100, 149, 237, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 14mm 16mm 14mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #0F172A !important;
+        font-size: 9.5pt;
+      }
+      .glass-panel,
+      .glass-card,
+      .glass-input,
+      .glass-pill-btn {
+        background: #FFFFFF !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-report-container {
+        display: block !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      .print-avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      table.clinical-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+        margin-bottom: 12px;
+      }
+      table.clinical-table th,
+      table.clinical-table td {
+        border: 1px solid #64748B;
+        padding: 4px 6px;
+        vertical-align: middle;
+      }
+      table.clinical-table th {
+        background-color: #EEF4FF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+        color: #1E3A8A;
+      }
+      .circle-selected {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        background-color: #6495ED !important;
+        color: #FFFFFF !important;
+        font-weight: 700;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* Counselor dashboard: navy, white, and teal visual system */
+    #clinician-report-panel {
+      --dash-navy: #142B4A;
+      --dash-navy-soft: #203D60;
+      --dash-teal: #0F9F9A;
+      --dash-teal-dark: #087F7B;
+      --dash-ink: #172B43;
+      --dash-muted: #64748B;
+      color: var(--dash-ink);
+    }
+    #clinician-report-panel > .glass-panel,
+    #clinician-report-panel > div > .glass-panel {
+      background: #FFFFFF;
+      border: 1px solid #E2EAF2;
+      box-shadow: 0 12px 30px rgba(20, 43, 74, .07);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-radius: 1.15rem;
+    }
+    #clinician-report-panel .glass-card {
+      background: #F7FAFC;
+      border: 1px solid #E3EBF2;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    #clinician-report-panel .glass-pill-btn {
+      background: #FFFFFF;
+      border: 1px solid #D6E1EA;
+      color: var(--dash-navy);
+      box-shadow: none;
+    }
+    #clinician-report-panel button[class*="bg-cornflower"] {
+      background: var(--dash-teal);
+      color: #FFFFFF;
+      box-shadow: 0 5px 12px rgba(15, 159, 154, .16);
+    }
+    #clinician-report-panel button[class*="bg-cornflower"]:hover {
+      background: var(--dash-teal-dark);
+    }
+    #clinician-report-panel .text-cornflower-deep { color: var(--dash-navy); }
+    #clinician-report-panel .text-slate-900 { color: var(--dash-navy); }
+    #clinician-report-panel .border-white\/70 { border-color: #E6EDF3; }
+    #clinician-report-panel .glass-input {
+      background: #FFFFFF;
+      border: 1px solid #D7E2EB;
+    }
+    #clinician-report-panel .glass-input:focus {
+      border-color: var(--dash-teal);
+      box-shadow: 0 0 0 3px rgba(15, 159, 154, .13);
+    }
+    #clinician-report-panel .dashboard-hero {
+      background: linear-gradient(120deg, #142B4A 0%, #203D60 72%, #176C73 100%);
+      border: 0;
+      color: #FFFFFF;
+      box-shadow: 0 16px 34px rgba(20, 43, 74, .18);
+    }
+    #clinician-report-panel .dashboard-hero p { color: #D6E5F1; }
+    #clinician-report-panel .dashboard-eyebrow {
+      color: #8DE0D8;
+      letter-spacing: .16em;
+    }
+    @media (max-width: 640px) {
+      #clinician-report-panel { gap: 1rem; }
+      #clinician-report-panel > .glass-panel { padding: 1rem; }
+    }
+
+  
+    .counselor-avatar {
+      width: 2.55rem;
+      height: 2.55rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      border: 2px solid #D6F2EF;
+      background: linear-gradient(145deg, #142B4A, #0F9F9A);
+      color: #FFFFFF;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      box-shadow: 0 2px 8px rgba(20, 43, 74, .16);
+    }
+    body.auth-login-active #app-topbar { display: none !important; }
+    body.auth-login-active main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 100%;
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+    body.auth-login-active #view-clinician {
+      width: 100%;
+      margin: auto;
+    }
+    body.auth-login-active #clinician-auth-box {
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .top-icon-button {
+      width: 2.55rem;
+      height: 2.55rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: .85rem;
+      border: 1px solid #DCE6EE;
+      background: rgba(255,255,255,.92);
+      color: #203D60;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .top-icon-button:hover { background: #F0FAF9; border-color: #A8DCD8; }
+    .top-icon-button:focus-visible,
+    #btn-counselor-logout:focus-visible {
+      outline: 3px solid rgba(15,159,154,.32);
+      outline-offset: 2px;
+    }
+    @media (max-width: 420px) {
+      #counselor-top-actions { gap: .35rem; }
+      #counselor-top-actions .counselor-avatar,
+      #counselor-top-actions .top-icon-button { width: 2.35rem; height: 2.35rem; }
+      #btn-counselor-logout { padding: .62rem .65rem; }
+      #btn-counselor-logout span { display: none; }
+    }
+
+    /* Wallpaper foto unggahan hanya aktif di portal klien dan form login konselor */
+    body.wallpaper-active {
+      background-color: #FFFFFF;
+      background-image: url('/assets/wallpaper-login.jpg');
+      background-position: center 34%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    body.wallpaper-active #view-portal > .glass-panel,
+    body.wallpaper-active #clinician-auth-box {
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(10px) saturate(120%);
+      backdrop-filter: blur(10px) saturate(120%);
+      border-color: rgba(255, 255, 255, 0.92);
+    }
+    body.auth-login-active #clinician-auth-box {
+      width: min(100%, 22rem);
+      padding: clamp(1.1rem, 5vw, 1.5rem);
+      border-radius: 1.5rem;
+      box-shadow: 0 18px 42px rgba(20, 43, 74, .16), inset 0 1px 0 rgba(255,255,255,.9);
+    }
+    .login-copyright {
+      color: #172033;
+      font-size: .66rem;
+      line-height: 1.55;
+      font-weight: 500;
+      letter-spacing: .01em;
+    }
+    @media (max-width: 420px) {
+      body.auth-login-active main { padding: .75rem .85rem !important; }
+      body.auth-login-active #clinician-auth-box { max-width: 21rem; }
+      .login-copyright { font-size: .62rem; }
+    }
+
+
+    /* Modern glass workspace — counselor dashboard */
+    body.counselor-dashboard-active {
+      background-color: #eaf3f2 !important;
+      background-image:
+        radial-gradient(ellipse at 8% 8%, rgba(92, 190, 180, .25) 0%, transparent 38%),
+        radial-gradient(ellipse at 92% 12%, rgba(107, 154, 207, .20) 0%, transparent 42%),
+        radial-gradient(ellipse at 52% 100%, rgba(182, 218, 211, .32) 0%, transparent 48%),
+        linear-gradient(135deg, #f7fbfa 0%, #edf4f6 48%, #e7f1f0 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body.counselor-dashboard-active main {
+      max-width: 80rem !important;
+      padding-inline: clamp(1rem, 3vw, 2.25rem) !important;
+      padding-top: clamp(1.25rem, 3vw, 2.25rem) !important;
+    }
+    body.counselor-dashboard-active #app-topbar {
+      background: rgba(246, 252, 251, .68) !important;
+      border-color: rgba(255,255,255,.82) !important;
+      box-shadow: 0 8px 28px rgba(29, 72, 82, .08), inset 0 1px 0 rgba(255,255,255,.9) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+      backdrop-filter: blur(22px) saturate(165%) !important;
+    }
+    #clinician-report-panel {
+      --dash-navy: #18384a;
+      --dash-teal: #167f79;
+      --dash-teal-dark: #106b66;
+      --dash-ink: #1b3542;
+      --dash-muted: #617985;
+      max-width: 76rem !important;
+      margin-inline: auto !important;
+    }
+    #clinician-report-panel > .glass-panel,
+    #clinician-report-panel > div > .glass-panel,
+    #clinician-report-panel .dashboard-section-panel .glass-panel,
+    #clinician-report-panel #clients-results-panel,
+    #clinician-report-panel #client-result-detail > section {
+      background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(239,248,247,.57)) !important;
+      border: 1px solid rgba(255,255,255,.88) !important;
+      border-radius: 1.35rem !important;
+      -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+      backdrop-filter: blur(22px) saturate(155%) !important;
+      box-shadow: 0 16px 38px rgba(27, 67, 76, .09), inset 0 1px 0 rgba(255,255,255,.92) !important;
+    }
+    #clinician-report-panel .glass-card,
+    #clinician-report-panel .dashboard-section-panel .rounded-xl.border,
+    #clinician-report-panel #clients-results-list button,
+    #clinician-report-panel #client-result-detail .bg-slate-50 {
+      background: rgba(255,255,255,.58) !important;
+      border-color: rgba(255,255,255,.86) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(145%) !important;
+      backdrop-filter: blur(14px) saturate(145%) !important;
+      box-shadow: 0 8px 22px rgba(27,67,76,.055), inset 0 1px 0 rgba(255,255,255,.82) !important;
+    }
+    #clinician-report-panel .dashboard-hero {
+      background: linear-gradient(118deg, rgba(20,55,72,.94), rgba(26,103,103,.88) 68%, rgba(44,132,128,.82)) !important;
+      border: 1px solid rgba(255,255,255,.25) !important;
+      border-radius: 1.5rem !important;
+      -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+      backdrop-filter: blur(18px) saturate(145%) !important;
+      box-shadow: 0 20px 42px rgba(18,67,74,.2), inset 0 1px 0 rgba(255,255,255,.2) !important;
+    }
+    #clinician-report-panel .glass-input,
+    #clinician-report-panel input:not([type=checkbox]):not([type=radio]),
+    #clinician-report-panel select,
+    #clinician-report-panel textarea {
+      background: rgba(255,255,255,.66) !important;
+      border: 1px solid rgba(255,255,255,.95) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      backdrop-filter: blur(12px) !important;
+      box-shadow: inset 0 1px 2px rgba(35,73,83,.035) !important;
+    }
+    #clinician-report-panel .glass-input:focus,
+    #clinician-report-panel input:focus,
+    #clinician-report-panel select:focus,
+    #clinician-report-panel textarea:focus {
+      background: rgba(255,255,255,.9) !important;
+      border-color: rgba(22,127,121,.55) !important;
+      box-shadow: 0 0 0 4px rgba(22,127,121,.12) !important;
+      outline: none !important;
+    }
+    #clinician-report-panel .glass-pill-btn,
+    #clinician-report-panel .dashboard-section-panel button:not([class*="bg-red"]) {
+      border-color: rgba(255,255,255,.86);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #clinician-report-panel button { transition: none !important; }
+    }
+
+
+    /* Shared glass surface system for client, consent, questionnaire and login views */
+    body:not(.wallpaper-active):not(.counselor-dashboard-active) {
+      background-color: #edf5f4;
+      background-image:
+        radial-gradient(ellipse at 10% 10%, rgba(107,190,181,.22) 0%, transparent 42%),
+        radial-gradient(ellipse at 90% 18%, rgba(135,177,207,.18) 0%, transparent 44%),
+        linear-gradient(145deg, #f9fcfb 0%, #edf5f4 55%, #eaf1f5 100%);
+    }
+    body:not(.wallpaper-active) .glass-panel {
+      background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(239,248,247,.58));
+      border: 1px solid rgba(255,255,255,.88);
+      box-shadow: 0 14px 34px rgba(31,76,82,.09), inset 0 1px 0 rgba(255,255,255,.92);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(20px) saturate(150%);
+    }
+    body:not(.wallpaper-active) .glass-card {
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(255,255,255,.88);
+      box-shadow: 0 8px 22px rgba(31,76,82,.055), inset 0 1px 0 rgba(255,255,255,.86);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      backdrop-filter: blur(14px) saturate(145%);
+    }
+    body:not(.wallpaper-active) .glass-input {
+      background: rgba(255,255,255,.68);
+      border: 1px solid rgba(255,255,255,.94);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    body:not(.wallpaper-active) .glass-input:focus {
+      background: rgba(255,255,255,.92);
+      border-color: rgba(22,127,121,.52);
+      box-shadow: 0 0 0 4px rgba(22,127,121,.12);
+    }
+    body:not(.wallpaper-active) .glass-pill-btn {
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    @media print {
+      body:not(.wallpaper-active) .glass-panel,
+      body:not(.wallpaper-active) .glass-card,
+      body:not(.wallpaper-active) .glass-input,
+      body:not(.wallpaper-active) .glass-pill-btn {
+        background: #fff !important;
+        border-color: #cbd5e1 !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+    }
+
+  </style>
+  <link rel="stylesheet" href="theme-glass-violet-blue.css?v=20261206-consent-v1" />
+  <link rel="stylesheet" href="assistant-floating.css?v=20261222-hasil-terpadu-v1" />
+  <!-- Modern Lavender Professional: scoped strictly to the authenticated counselor workspace.
+       Client-facing portal, questionnaires and Jurnaling Klien page are intentionally untouched. -->
+
+
+  <style id="premium-clinical-lavender-login">
+    /* Login konselor saja: seluruh ornamen dibuat dengan CSS, logo memakai aset repo. */
+    body.auth-login-active,
+    body.auth-login-active.wallpaper-active {
+      min-height:100vh;
+      background:#f7f4ff !important;
+      background-image:
+        radial-gradient(ellipse at 12% 10%,rgba(178,143,255,.22) 0,transparent 34%),
+        radial-gradient(ellipse at 88% 28%,rgba(145,166,255,.18) 0,transparent 38%),
+        radial-gradient(ellipse at 48% 100%,rgba(198,177,255,.24) 0,transparent 46%),
+        linear-gradient(145deg,#fbf9ff 0%,#f1efff 52%,#f8f6ff 100%) !important;
+      background-attachment:fixed !important;
+      overflow-x:hidden;
+    }
+    body.auth-login-active::before,
+    body.auth-login-active::after {
+      content:"";
+      position:fixed;
+      z-index:0;
+      pointer-events:none;
+    }
+    body.auth-login-active::before {
+      inset:0 0 auto 0;
+      height:clamp(110px,22vh,230px);
+      background:
+        linear-gradient(150deg,transparent 0 17%,rgba(151,105,246,.30) 17.2% 22%,transparent 22.2% 29%,rgba(113,139,245,.20) 29.2% 35%,transparent 35.2%),
+        radial-gradient(ellipse at -5% -25%,rgba(173,135,255,.34) 0 44%,transparent 44.5%);
+      clip-path:polygon(0 0,100% 0,100% 46%,0 100%);
+    }
+    body.auth-login-active::after {
+      inset:auto 0 0;
+      height:clamp(100px,19vh,210px);
+      background:
+        linear-gradient(165deg,transparent 0 45%,rgba(145,113,245,.20) 45.3% 52%,transparent 52.3% 60%,rgba(103,145,245,.22) 60.3% 67%,transparent 67.3%),
+        radial-gradient(ellipse at 100% 120%,rgba(175,139,255,.28) 0 48%,transparent 48.5%);
+      clip-path:polygon(0 50%,100% 0,100% 100%,0 100%);
+    }
+    body.auth-login-active > main {
+      position:relative;z-index:1;
+      display:flex;align-items:center;justify-content:center;
+      min-height:100svh;width:100%;max-width:none;
+      padding:clamp(16px,4vh,42px) 18px !important;
+      box-sizing:border-box;
+    }
+    body.auth-login-active #view-clinician {
+      display:flex;align-items:center;justify-content:center;
+      width:100%;min-height:calc(100svh - 40px);margin:auto;
+    }
+    body.auth-login-active #clinician-auth-box.login-premium-card {
+      position:relative;z-index:1;
+      width:min(100%,54rem) !important;max-width:54rem !important;
+      margin:auto;padding:clamp(25px,4vw,48px) clamp(22px,5vw,58px) 25px !important;
+      display:flex;flex-direction:column;gap:0;
+      border:1px solid rgba(255,255,255,.96) !important;
+      border-radius:clamp(24px,4vw,42px) !important;
+      background:rgba(255,255,255,.94) !important;
+      box-shadow:0 22px 64px rgba(94,72,158,.16),0 4px 14px rgba(94,72,158,.06),inset 0 1px 0 #fff !important;
+      -webkit-backdrop-filter:blur(16px) saturate(130%) !important;
+      backdrop-filter:blur(16px) saturate(130%) !important;
+    }
+    body.auth-login-active #clinician-auth-box.login-premium-card::before {content:none !important;display:none !important}
+    .login-brand-mark {display:flex;justify-content:center;margin:0 auto 18px}
+    .login-brand-mark img {
+      display:block;width:clamp(72px,10vw,104px);height:clamp(72px,10vw,104px);
+      object-fit:contain;border-radius:27%;background:#fff;
+      box-shadow:0 9px 24px rgba(110,63,198,.16);
+    }
+    #clinician-auth-box.login-premium-card h2 {
+      margin:0;text-align:center;color:#30204f !important;
+      font-size:clamp(1.75rem,4vw,2.65rem) !important;
+      line-height:1.15;font-weight:800;letter-spacing:-.04em;
+    }
+    .login-title-accent {
+      display:block;width:92px;height:6px;border-radius:99px;margin:14px auto 17px;
+      background:linear-gradient(90deg,#b18aff,#77aaf6);
+    }
+    #clinician-auth-box .login-welcome {
+      max-width:42rem;margin:0 auto clamp(24px,4vh,38px);
+      color:#77718d !important;text-align:center;
+      font-size:clamp(1rem,2.5vw,1.42rem) !important;line-height:1.55;
+    }
+    #clinician-auth-box .login-fields {display:grid;gap:22px}
+    #clinician-auth-box .login-field label {
+      display:flex;align-items:center;gap:10px;margin:0 0 9px;
+      color:#5935a6 !important;font-size:clamp(.95rem,2vw,1.15rem) !important;font-weight:750 !important;
+    }
+    #clinician-auth-box .login-field label svg {
+      width:22px;height:22px;fill:none;stroke:#7948d0;stroke-width:2;
+      stroke-linecap:round;stroke-linejoin:round;
+    }
+    #clinician-auth-box .login-input-wrap {position:relative;display:flex;align-items:center}
+    #clinician-auth-box .login-input-icon {
+      position:absolute;left:19px;width:24px;height:24px;fill:none;stroke:#9183b8;
+      stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
+    }
+    #clinician-auth-box .login-input-wrap input {
+      width:100%;min-width:0;min-height:66px;box-sizing:border-box;
+      padding:15px 58px 15px 58px !important;border:1.5px solid #d9d0ed !important;
+      border-radius:22px !important;background:#fff !important;color:#28243a !important;
+      font-size:clamp(1rem,2.5vw,1.3rem) !important;box-shadow:0 2px 6px rgba(74,55,125,.035) !important;
+    }
+    #clinician-auth-box .login-input-wrap input::placeholder {color:#a19ab1}
+    #clinician-auth-box .login-input-wrap input:focus {
+      outline:0;border-color:#9a78e5 !important;box-shadow:0 0 0 4px rgba(154,120,229,.13) !important;
+    }
+    .login-password-toggle {
+      position:absolute;right:14px;top:50%;transform:translateY(-50%);
+      display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;
+      background:transparent;color:#6d55a8;cursor:pointer;
+    }
+    .login-password-toggle svg {width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .login-eye-hide {display:none}
+    .login-password-toggle[aria-pressed="true"] .login-eye-show {display:none}
+    .login-password-toggle[aria-pressed="true"] .login-eye-hide {display:block}
+    #clinician-auth-box #pin-error {margin-top:12px;padding:10px 12px;border:1px solid #f2caca;border-radius:12px;background:#fff7f7}
+    #clinician-auth-box .login-actions {display:flex;justify-content:flex-end;gap:14px;margin-top:25px}
+    #clinician-auth-box .login-actions button {
+      min-height:60px;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      padding:13px 25px;border-radius:22px;font-size:clamp(.95rem,2vw,1.15rem);font-weight:750;cursor:pointer;
+      transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+    }
+    #clinician-auth-box .login-actions button:active {transform:scale(.98)}
+    #clinician-auth-box .login-actions button svg {
+      width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.4;
+      stroke-linecap:round;stroke-linejoin:round;
+    }
+    #clinician-auth-box .login-clear-button {border:1.5px solid #d8cdec;background:#fff;color:#5c38a7}
+    #clinician-auth-box .login-clear-button:hover {background:#faf7ff}
+    #clinician-auth-box .login-submit-button {
+      min-width:clamp(175px,28vw,290px);border:0;color:#fff;
+      background:linear-gradient(110deg,#79aef5 0%,#7952e8 65%,#781ce0 100%);
+      box-shadow:0 11px 23px rgba(116,67,218,.23);
+    }
+    #clinician-auth-box .login-submit-button:hover {filter:brightness(1.04);box-shadow:0 14px 27px rgba(116,67,218,.28)}
+    #clinician-auth-box .login-copyright {
+      display:block;margin-top:26px;padding-top:0;border:0 !important;
+      color:#77718d !important;text-align:center;font-size:.9rem;line-height:1.55;
+    }
+    .login-footer-divider {display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:15px}
+    .login-footer-divider span {height:1px;flex:1;background:#e5dff0}
+    .login-footer-divider svg {width:52px;height:34px;fill:none;stroke:#9b8bd0;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+    #clinician-auth-box .login-footer-motto {margin:0 auto 9px;max-width:42rem;color:#6e6684;font-size:.86rem;font-weight:600}
+    #clinician-auth-box .login-copyright p {margin:2px 0}
+    @media(max-width:560px) {
+      body.auth-login-active > main {padding:18px 13px !important}
+      body.auth-login-active #view-clinician {min-height:calc(100svh - 36px)}
+      body.auth-login-active #clinician-auth-box.login-premium-card {
+        width:100% !important;padding:25px 19px 20px !important;border-radius:25px !important;
+      }
+      .login-brand-mark {margin-bottom:15px}
+      #clinician-auth-box .login-welcome {margin-bottom:24px}
+      #clinician-auth-box .login-fields {gap:18px}
+      #clinician-auth-box .login-input-wrap input {min-height:58px;border-radius:17px !important;padding-left:52px !important}
+      #clinician-auth-box .login-input-icon {left:16px;width:21px;height:21px}
+      #clinician-auth-box .login-actions {gap:9px;margin-top:22px}
+      #clinician-auth-box .login-actions button {min-height:54px;padding:11px 15px;border-radius:17px;font-size:.9rem}
+      #clinician-auth-box .login-submit-button {min-width:0;flex:1}
+      #clinician-auth-box .login-clear-button {flex:0 0 auto}
+      #clinician-auth-box .login-copyright {font-size:.78rem;margin-top:22px}
+      #clinician-auth-box .login-footer-motto {font-size:.76rem}
+    }
+    @media(max-width:360px) {
+      #clinician-auth-box.login-premium-card {padding-inline:15px !important}
+      #clinician-auth-box .login-actions button {padding-inline:11px}
+      #clinician-auth-box .login-clear-button {font-size:.82rem}
+    }
+    @media(orientation:landscape) and (max-height:620px) {
+      body.auth-login-active > main {min-height:100svh;padding:12px 18px !important}
+      body.auth-login-active #view-clinician {min-height:0}
+      body.auth-login-active #clinician-auth-box.login-premium-card {max-width:48rem !important;padding:17px 28px !important}
+      .login-brand-mark {margin-bottom:8px}
+      .login-brand-mark img {width:58px;height:58px}
+      #clinician-auth-box .login-title-accent {margin:8px auto}
+      #clinician-auth-box .login-welcome {margin-bottom:14px;font-size:1rem !important}
+      #clinician-auth-box .login-fields {grid-template-columns:1fr 1fr;gap:14px}
+      #clinician-auth-box .login-input-wrap input {min-height:52px}
+      #clinician-auth-box .login-actions {margin-top:15px}
+      #clinician-auth-box .login-actions button {min-height:48px}
+      #clinician-auth-box .login-copyright {margin-top:14px;font-size:.76rem}
+      .login-footer-divider {margin-bottom:7px}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #clinician-auth-box .login-actions button {transition:none}
+    }
+  
+  /* Responsive counselor login refresh — isolated to the authentication view. */
+  @media screen {
+    html, body { min-height:100%; }
+    body.auth-login-active {
+      min-height:100svh;
+      background-color:#f7f4ff;
+      background-image:
+        radial-gradient(ellipse at 12% 8%,rgba(177,138,255,.20),transparent 42%),
+        radial-gradient(ellipse at 90% 88%,rgba(100,149,237,.18),transparent 44%),
+        linear-gradient(145deg,#fbfaff 0%,#f1edff 52%,#f8faff 100%);
+      background-attachment:fixed;
+    }
+    body.auth-login-active > main {
+      width:100%; max-width:none; min-height:100svh;
+      margin:0 auto; padding:clamp(14px,3.5vh,38px) clamp(14px,4vw,56px) !important;
+      display:flex; align-items:center; justify-content:center;
+      box-sizing:border-box;
+    }
+    body.auth-login-active #view-clinician {
+      width:100%; min-height:0; margin:0; padding:0;
+      display:flex; align-items:center; justify-content:center;
+    }
+    body.auth-login-active #clinician-auth-box.login-premium-card {
+      width:min(100%,54rem) !important; max-width:54rem !important;
+      margin:0 auto; padding:clamp(22px,3.2vw,42px) clamp(20px,4.2vw,54px) !important;
+      box-sizing:border-box; overflow:visible;
+      border-radius:clamp(22px,3vw,34px) !important;
+    }
+    #clinician-auth-box .login-brand-mark { margin-bottom:12px; }
+    #clinician-auth-box .login-brand-mark img {
+      width:clamp(58px,6vw,82px); height:clamp(58px,6vw,82px);
+    }
+    #clinician-auth-box.login-premium-card h2 {
+      font-size:clamp(1.55rem,2.5vw,2.1rem) !important;
+    }
+    #clinician-auth-box .login-title-accent {
+      width:78px; height:5px; margin:10px auto 13px;
+    }
+    #clinician-auth-box .login-welcome {
+      max-width:34rem; margin:0 auto 22px;
+      font-size:clamp(.92rem,1.45vw,1.08rem) !important; line-height:1.5;
+    }
+    #clinician-auth-box .login-fields {
+      display:grid; grid-template-columns:minmax(0,1fr); gap:16px;
+    }
+    #clinician-auth-box .login-field { min-width:0; }
+    #clinician-auth-box .login-field label {
+      margin-bottom:7px; font-size:.94rem !important;
+    }
+    #clinician-auth-box .login-input-wrap input {
+      min-height:58px; padding:13px 54px 13px 54px !important;
+      border-radius:16px !important; font-size:1rem !important;
+    }
+    #clinician-auth-box .login-input-icon { left:17px; width:21px; height:21px; }
+    #clinician-auth-box .login-password-toggle { right:9px; width:40px; height:40px; }
+    #clinician-auth-box .login-actions {
+      display:grid; grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr);
+      gap:12px; margin-top:20px;
+    }
+    #clinician-auth-box .login-actions button {
+      width:100%; min-width:0; min-height:54px;
+      padding:11px 16px; border-radius:16px; font-size:1rem;
+    }
+    #clinician-auth-box .login-copyright { margin-top:20px; font-size:.82rem; }
+    #clinician-auth-box .login-footer-motto { font-size:.82rem; line-height:1.5; }
+  }
+  @media screen and (min-width:760px) {
+    #clinician-auth-box .login-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+  }
+  @media screen and (max-width:560px) {
+    body.auth-login-active > main { padding:12px 12px max(16px,env(safe-area-inset-bottom)) !important; }
+    body.auth-login-active #clinician-auth-box.login-premium-card {
+      width:100% !important; padding:22px 17px 18px !important; border-radius:22px !important;
+    }
+    #clinician-auth-box .login-brand-mark img { width:60px; height:60px; }
+    #clinician-auth-box .login-welcome { margin-bottom:19px; font-size:.91rem !important; }
+    #clinician-auth-box .login-actions { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:9px; }
+    #clinician-auth-box .login-actions button { min-height:50px; padding:10px 9px; font-size:.9rem; }
+    #clinician-auth-box .login-actions button svg { width:20px; height:20px; }
+    #clinician-auth-box .login-footer-divider { margin-bottom:10px; }
+    #clinician-auth-box .login-copyright { margin-top:16px; font-size:.75rem; }
+    #clinician-auth-box .login-footer-motto { font-size:.74rem; }
+  }
+  @media screen and (max-width:360px) {
+    body.auth-login-active #clinician-auth-box.login-premium-card { padding-inline:13px !important; }
+    #clinician-auth-box .login-actions { grid-template-columns:1fr 1.1fr; gap:7px; }
+    #clinician-auth-box .login-actions button { padding-inline:6px; font-size:.82rem; }
+  }
+  @media screen and (orientation:landscape) and (max-height:620px) {
+    body.auth-login-active > main { align-items:flex-start; padding:10px 16px !important; }
+    body.auth-login-active #clinician-auth-box.login-premium-card {
+      max-width:58rem !important; padding:14px 24px !important;
+    }
+    #clinician-auth-box .login-brand-mark { margin-bottom:6px; }
+    #clinician-auth-box .login-brand-mark img { width:48px; height:48px; }
+    #clinician-auth-box .login-title-accent { margin:6px auto 8px; }
+    #clinician-auth-box .login-welcome { margin-bottom:10px; font-size:.88rem !important; }
+    #clinician-auth-box .login-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    #clinician-auth-box .login-input-wrap input { min-height:46px; }
+    #clinician-auth-box .login-actions { margin-top:12px; }
+    #clinician-auth-box .login-actions button { min-height:44px; }
+    #clinician-auth-box .login-copyright { margin-top:10px; }
+    #clinician-auth-box .login-footer-divider { margin-bottom:6px; }
+  }
+
+</style>
+
+  <link rel="stylesheet" href="theme-glass-light.css?v=20261213-glass-light-v1" />
+  <link rel="stylesheet" href="counselor-login-glass.css?v=20261216-ruangteduh-v1" />
+  <link rel="stylesheet" href="clinical-workspace-clean.css?v=20261216-clean-shell-v1" />
+  <link rel="stylesheet" href="ruangteduh-dashboard.css?v=20261216-responsive-layout-v4" />
+  <link rel="stylesheet" href="hasil-asesmen-responsive.css?v=20261219-fullwidth-flat-v5" />
+  <link rel="stylesheet" href="billing.css?v=1.33" />
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+  <div id="ruangteduh-splash" aria-hidden="true">
+    <div class="splash-mark">
+      <img src="/assets/logo-asesmen-klinis.png" alt="" width="66" height="66" />
+    </div>
+  </div>
+  <div class="app-content">
+
+  <!-- Header Dashboard Konselor -->
+  <header class="no-print sticky top-0 z-30 glass-panel border-b border-white/70 hidden" id="app-topbar">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div id="counselor-top-actions" class="hidden flex w-full items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <button id="counselor-profile-avatar" type="button" class="counselor-avatar overflow-hidden cursor-pointer" aria-label="Edit profil konselor" title="Klik untuk edit profil">
+            <img id="counselor-profile-photo" class="hidden w-full h-full object-cover" alt="" />
+            <span id="counselor-profile-initials">K</span>
+          </button>
+          <div class="min-w-0">
+            <p id="counselor-display-name" class="max-w-[150px] sm:max-w-[240px] truncate text-xs sm:text-sm font-bold text-slate-900">Konselor</p>
+            <p id="counselor-display-profession" class="text-[10px] uppercase tracking-wider text-slate-500">Pekerjaan belum dipilih</p>
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div class="relative">
+            <button id="btn-counselor-notifications" type="button" aria-label="Buka pemberitahuan" aria-expanded="false" aria-controls="counselor-notification-panel" class="top-icon-button" title="Pemberitahuan">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                <path d="M10 21h4"/>
+              </svg>
+            </button>
+            <div id="counselor-notification-panel" class="hidden absolute right-0 top-12 z-50 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-bold text-slate-900">Pemberitahuan</p>
+                <div class="flex items-center gap-2">
+                  <span id="counselor-notification-count" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">0</span>
+                  <button id="btn-refresh-counselor-notifications" type="button" class="rounded-lg border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-50" aria-label="Muat ulang pemberitahuan">Muat ulang</button>
+                </div>
+              </div>
+              <p id="counselor-notification-updated" class="mt-1 text-[10px] text-slate-400" role="status" aria-live="polite">Belum diperbarui</p>
+              <div id="counselor-notification-list" class="mt-2 max-h-40 space-y-2 overflow-y-auto">
+                <p class="text-xs leading-relaxed text-slate-600">Belum ada pemberitahuan baru.</p>
+              </div>
+              <div class="mt-3 border-t border-slate-100 pt-3">
+                <button id="btn-enable-counselor-notifications" type="button" class="text-xs font-semibold text-cornflower-deep hover:underline">Aktifkan notifikasi ponsel</button>
+                <p id="counselor-notification-status" class="mt-1 text-[10px] leading-relaxed text-slate-500" role="status">Izin notifikasi belum diaktifkan.</p>
+              </div>
+            </div>
+          </div>
+          <button id="btn-counselor-settings" type="button" aria-label="Pengaturan" aria-controls="counselor-settings-modal" class="top-icon-button" title="Pengaturan">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L3 18l3 3 5.8-5.8a4.5 4.5 0 0 0 5.9-5.9l-2.6 2.6-3-3 2.6-2.6Z"/>
+            </svg>
+          </button>
+          <button id="btn-counselor-logout" type="button" aria-label="Keluar" class="inline-flex items-center gap-2 rounded-xl bg-[#142B4A] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#203D60]" title="Keluar dari dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 17l5-5-5-5"/>
+              <path d="M15 12H3"/>
+              <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+            </svg>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <span id="mode-subtitle" class="hidden"></span>
+  </header>
+
+  <!-- Main Interactive Container -->
+  <main class="no-print flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- VIEW 1: IDENTITAS KLIEN -->
+    <section id="view-portal" class="space-y-6">
+      <div id="questionnaires-disabled-notice" class="hidden glass-panel rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6 text-sm text-amber-950" role="status" aria-live="polite">
+        Tautan tidak berlaku atau kedaluwarsa. Minta tautan sesi baru kepada konselor. Sesi 5–13 merupakan formulir eksploratif asli aplikasi; bukan instrumen tervalidasi atau alat diagnosis.
+      </div>
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="border-b border-white/70 pb-4">
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-cornflower-light/90 text-cornflower-deep border border-white/70 mb-1.5">Formulir Identitas Klien</span>
+          <h2 class="text-xl font-bold text-slate-900">Data Diri Klien</h2>
+          <p class="text-sm text-slate-600 mt-1">Mohon lengkapi identitas sebelum membaca persetujuan dan mengisi kuesioner sesi yang telah dibuka oleh konselor.</p>
+        </div>
+        <div>
+          <label for="client-id-display" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Nomor ID Klien</label>
+          <input id="client-id-display" type="text" readonly class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100/80" />
+        </div>
+        <div id="client-identity-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="client-full-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Nama Lengkap *</label>
+            <input id="client-full-name" type="text" autocomplete="name" required maxlength="160" placeholder="Nama lengkap sesuai identitas" class="glass-input w-full px-3.5 py-2.5 rounded-xl focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label for="client-birth-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Tanggal Lahir *</label>
+            <input id="client-birth-date" type="date" required class="glass-input w-full px-3.5 py-2.5 rounded-xl focus:outline-none text-sm" />
+            <p class="text-xs text-slate-500 mt-1">Usia saat ini: <strong id="client-age-live">Belum dihitung</strong></p>
+          </div>
+          <div>
+            <label for="client-gender" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Jenis Kelamin *</label>
+            <select id="client-gender" required class="glass-input w-full px-3.5 py-2.5 rounded-xl focus:outline-none text-sm">
+              <option value="">Pilih jenis kelamin</option><option value="Perempuan">Perempuan</option><option value="Laki-laki">Laki-laki</option><option value="Memilih tidak menyebutkan">Memilih tidak menyebutkan</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="client-address" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Alamat *</label>
+            <textarea id="client-address" required maxlength="1000" rows="2" autocomplete="street-address" placeholder="Alamat tempat tinggal saat ini" class="glass-input w-full px-3.5 py-2.5 rounded-xl focus:outline-none text-sm"></textarea>
+          </div>
+          <div>
+            <label for="client-education" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Pendidikan Terakhir *</label>
+            <select id="client-education" required class="glass-input w-full px-3.5 py-2.5 rounded-xl focus:outline-none text-sm">
+              <option value="">Pilih pendidikan</option><option>SD/sederajat</option><option>SMP/sederajat</option><option>SMA/SMK/sederajat</option><option>Diploma</option><option>S1</option><option>S2</option><option>S3</option><option>Tidak/belum sekolah</option><option>Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label for="client-occupation" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Pekerjaan *</label>
+            <input id="client-occupation" type="text" required maxlength="160" autocomplete="organization-title" placeholder="Pekerjaan saat ini" class="glass-input w-full px-3.5 py-2.5 rounded-xl focus:outline-none text-sm" />
+          </div>
+        </div>
+        <div id="client-identity-confirmation" hidden class="rounded-2xl border border-blue-200 bg-blue-50/70 p-4">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-blue-700" aria-hidden="true">✓</span>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-slate-900">Identitas klien sudah tersimpan</h3>
+              <p id="client-identity-confirmation-text" class="mt-1 break-words text-sm text-slate-700"></p>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600">Periksa bahwa identitas ini benar. Anda tidak perlu mengisi ulang identitas untuk tautan sesi berikutnya. Persetujuan dan tanda tangan elektronik tetap diminta kembali untuk setiap sesi atau kuesioner khusus.</p>
+            </div>
+          </div>
+        </div>
+        <div id="session-cards-grid" class="hidden" aria-hidden="true"></div>
+        <div id="portal-error" class="hidden p-3 rounded-xl bg-red-50/90 border border-red-200 text-xs text-red-700 font-medium"></div>
+        <div class="flex justify-end pt-1">
+          <button id="btn-next-identity" type="button" class="px-6 py-3 rounded-xl bg-cornflower hover:bg-cornflower-dark text-white font-semibold text-sm shadow-sm transition">Lanjutkan &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-questionnaire-menu" class="hidden space-y-5">
+      <div class="glass-panel rounded-2xl p-5 sm:p-7 space-y-4">
+        <div class="border-b border-slate-200 pb-3">
+          <span class="text-xs font-semibold uppercase tracking-wide text-cornflower-deep">Daftar Kuesioner</span>
+          <h2 class="mt-1 text-xl font-bold text-slate-900">Pilih Kuesioner</h2>
+          <p class="mt-1 text-sm text-slate-600">Pilih salah satu kuesioner yang telah diizinkan konselor. Setiap kuesioner memiliki persetujuan tersendiri.</p>
+        </div>
+        <div id="client-questionnaire-menu-options" class="space-y-3"></div>
+        <p class="text-xs text-slate-500">Jika kuesioner yang dibutuhkan belum tersedia, hubungi konselor Anda.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INFORMED CONSENT KLIEN -->
+    <section id="view-consent" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-6 sm:p-8">
+        <span id="consent-session-badge" class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-cornflower-light/90 text-cornflower-deep border border-white/70 mb-3">
+          Sesi 1
+        </span>
+        <h2 class="text-2xl font-bold text-slate-900">Informasi &amp; Persetujuan Pengisian</h2>
+        <div class="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
+          <p>Pengisian ini merupakan bagian dari proses asesmen untuk membantu memahami kondisi dan kebutuhan Anda. Kuesioner merupakan salah satu sumber informasi dan tidak dapat digunakan sebagai penetapan diagnosis. Hasil akan ditinjau bersama informasi lain oleh konselor.</p>
+          <div class="rounded-xl border border-slate-200 bg-white/70 p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-800">Hal yang perlu Anda ketahui</h3>
+            <ul class="mt-2 list-disc space-y-1 pl-5 text-xs">
+              <li>Partisipasi dilakukan secara sukarela. Anda dapat bertanya, meminta jeda, atau menyampaikan ketidaknyamanan kepada konselor.</li>
+              <li>Jawaban digunakan untuk kepentingan asesmen dan layanan yang telah dijelaskan oleh konselor.</li>
+              <li>Data dijaga kerahasiaannya dan hanya diakses pihak yang berwenang, dengan pengecualian sesuai kewajiban hukum atau kebutuhan perlindungan keselamatan.</li>
+              <li>Beberapa pertanyaan dapat memunculkan emosi atau ingatan yang tidak nyaman. Anda dapat berhenti sementara dan menghubungi konselor.</li>
+              <li>Kuesioner ini diperuntukkan bagi klien dewasa berusia 18 tahun ke atas. Pertanyaan masa kecil dijawab secara retrospektif oleh klien dewasa.</li>
+            </ul>
+          </div>
+          <div id="research-privacy-notice" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900" role="note">
+            <strong>Informasi khusus kuisioner penelitian:</strong> Tautan ini terhubung dengan ID klien pada aplikasi. Jawaban dan data demografis penelitian disimpan pada rekaman klien tersebut dan dapat dilihat oleh konselor yang berwenang. Karena itu, pengisian ini <strong>tidak anonim</strong>. Jangan menuliskan nama, nomor kontak, atau identitas tambahan pada kolom jawaban.
+          </div>
+          <p class="text-xs text-slate-600">Sebelum menyetujui, pastikan tujuan asesmen, penggunaan hasil, pihak yang dapat menerima laporan, dan cara menghubungi konselor telah dijelaskan kepada Anda.</p>
+        </div>
+
+        <label class="mt-6 flex items-start gap-3 cursor-pointer select-none p-4 rounded-xl glass-card">
+          <input id="consent-checkbox" type="checkbox" class="mt-1 w-4 h-4 accent-[#6495ED] rounded cursor-pointer" />
+          <span class="text-sm text-slate-800">
+            Saya (<strong id="consent-client-name">Klien</strong>) memahami informasi ini dan bersedia mengisi kuesioner sesi ini dengan jujur.
+          </span>
+        </label>
+
+        <div id="consent-auto-processing-notice" class="mt-4 rounded-xl border border-violet-200 bg-violet-50/60 p-4">
+          <p class="text-sm leading-relaxed text-slate-800">Untuk membantu konselor memahami kondisi Anda, sebagian data asesmen akan dirangkum secara otomatis oleh sistem komputer cerdas milik penyedia teknologi pihak ketiga. Nama dan identitas langsung Anda dihapus terlebih dahulu untuk menjaga keamanan data pribadi Anda. Hasilnya hanya catatan sementara, bukan diagnosis, dan akan ditinjau oleh konselor.</p>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600">Penyedia: Cloudflare, xAI, dan OpenRouter; data dapat diproses di luar Indonesia.</p>
+        </div>
+
+        <div class="mt-5 rounded-xl border border-slate-200 bg-white/80 p-4">
+          <label for="consent-signature-pad" class="block text-xs font-bold uppercase tracking-wide text-slate-800">Tanda tangan elektronik *</label>
+          <p class="mt-1 text-xs text-slate-600">Bubuhkan tanda tangan dengan jari atau stylus pada area di bawah ini sebagai persetujuan untuk sesi ini.</p>
+          <canvas id="consent-signature-pad" aria-label="Area tanda tangan elektronik" class="mt-3 block w-full rounded-lg border border-dashed border-slate-300 bg-white touch-none" style="height:160px;touch-action:none"></canvas>
+          <div class="mt-2 flex items-center justify-between gap-3">
+            <span id="signature-status" class="text-xs text-slate-500" role="status">Belum ada tanda tangan.</span>
+            <button id="btn-clear-signature" type="button" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Hapus / Ulangi</button>
+          </div>
+        </div>
+        <div id="consent-error" class="hidden mt-3 text-xs text-red-600 font-medium">
+          Silakan centang kotak persetujuan terlebih dahulu untuk melanjutkan.
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+          <button
+            id="btn-begin-quiz"
+            type="button"
+            class="px-6 py-3 rounded-xl bg-cornflower hover:bg-cornflower-dark text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+          >
+            Lanjut ke Kuesioner &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW KHUSUS: KUESIONER LGBTQ+ & HIV/IMS TERPISAH -->
+    <section id="view-lgbtq" class="hidden space-y-5">
+      <div class="glass-panel rounded-2xl p-5 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wide text-indigo-700">Kuesioner khusus • Asesmen terarah</span>
+            <h2 class="mt-1 text-xl font-bold text-slate-900">Konseling Afirmatif LGBTQ+ &amp; Dukungan HIV/IMS</h2>
+            <p class="mt-2 text-sm text-slate-600">Silakan isi setiap bagian secara berurutan. Setiap butir wajib dijawab; untuk hal sensitif, Anda dapat memilih opsi untuk membahasnya langsung saat sesi.</p>
+          </div>
+          <button id="btn-back-from-lgbtq" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700">&larr; Kembali</button>
+        </div>
+        <div id="lgbtq-affirmative-mount" class="mt-5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PENGISIAN PERTANYAAN -->
+    <section id="view-quiz" class="hidden space-y-5">
+      <div class="glass-panel rounded-2xl p-5 sm:p-8">
+        <div class="flex items-center justify-between text-xs font-semibold text-cornflower-deep mb-2">
+          <span id="quiz-section-badge">Bagian 1</span>
+          <span id="quiz-progress-text">Langkah 1 dari 1</span>
+        </div>
+
+        <div class="w-full h-2.5 bg-white/70 rounded-full overflow-hidden mb-6 border border-white/60">
+          <div id="quiz-progress-bar" class="h-full bg-cornflower transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <p id="quiz-instruction" class="text-xs sm:text-sm text-slate-600 mb-2"></p>
+        <h2 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-6"></h2>
+
+        <div id="quiz-options" class="space-y-3"></div>
+        <div class="mt-8 pt-4 border-t border-white/70 flex items-center justify-between gap-3">
+          <button
+            id="btn-next-question"
+            type="button"
+            class="px-6 py-3 rounded-xl bg-cornflower hover:bg-cornflower-dark disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+            disabled
+          >
+            Berikutnya &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SELESAI -->
+    <section id="view-done" class="hidden">
+      <div class="glass-panel rounded-2xl p-7 sm:p-10 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-cornflower-light/90 text-cornflower-deep border border-white/80 flex items-center justify-center text-2xl font-bold shadow-sm">
+          &#10003;
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Terima Kasih Telah Mengisi</h2>
+        <p id="completion-message" class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+          Jawaban Anda telah berhasil dikirim. Terima kasih atas kesediaan dan partisipasi Anda. Silakan tutup halaman ini.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- VIEW 5: DASHBOARD KONSELOR — Hasil Asesmen Klien -->
+    <section id="view-clinician" class="hidden space-y-6">
+      <aside class="rt-brand-panel" aria-label="KedaiCerita">
+        <div class="rt-brand-content">
+          <svg class="rt-brand-icon" viewBox="0 0 88 88" role="img" aria-label="Logo daun KedaiCerita">
+            <circle cx="44" cy="44" r="44" fill="#E3DDF5"/>
+            <path d="M44 19c-11 6-18 15-18 25 0 10 8 18 18 18s18-8 18-18c0-10-7-19-18-25z" fill="#5B3FA0"/>
+            <path d="M44 33v35" stroke="#5B3FA0" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+          <h1>KedaiCerita</h1>
+          <p>Ruang tenang untuk bercerita dan menjaga dirimu.</p>
+        </div>
+      </aside>
+
+      <div id="clinician-auth-box" class="ruangteduh-auth-box" aria-label="Masuk KedaiCerita">
+        <form class="rt-login-form" autocomplete="on">
+          <div class="rt-login-field">
+            <label for="clinician-username-input">User</label>
+            <input id="clinician-username-input" name="username" type="text"
+              placeholder="User" autocomplete="username" required />
+          </div>
+
+          <div class="rt-login-field">
+            <label for="clinician-password-input">Password</label>
+            <input id="clinician-password-input" name="password" type="password"
+              placeholder="Password" autocomplete="current-password" required />
+          </div>
+
+          <div id="pin-error" class="hidden" role="alert" aria-live="polite">
+            User atau password salah. Silakan coba lagi.
+          </div>
+          <span id="btn-cancel-pin" hidden aria-hidden="true" data-legacy-handler-anchor></span>
+          <span id="btn-toggle-login-password" hidden aria-hidden="true" data-legacy-handler-anchor></span>
+          <button id="btn-verify-pin" type="button">Masuk</button>
+        </form>
+      </div>
+
+      <div id="clinician-report-panel" class="hidden space-y-6">
+        <section id="integrated-results-host" aria-label="Hasil Asesmen Terintegrasi"></section>
+        <section id="adult-record-panel" class="hidden glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3"><div><h3 class="font-bold text-slate-900">Rekam Psikologis Klinis Dewasa</h3><p class="text-xs text-slate-600 mt-1">Data tersimpan terpisah berdasarkan ID klien aktif.</p></div><button id="btn-close-adult-record" class="glass-pill-btn rounded-lg px-3 py-2 text-xs">Tutup</button></div>
+          <div id="adult-record-fields" class="space-y-4"></div>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-slate-200 pt-4"><p id="record-status" class="text-xs text-slate-500" role="status">Formulir belum dimuat.</p><div class="flex flex-wrap gap-2"><button id="btn-save-adult-record" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold">Simpan Rekam Klinis</button><button id="btn-generate-adult-record" type="button" class="rounded-xl bg-[#142B4A] px-4 py-2.5 text-xs font-semibold text-white">Generate & Cetak A4</button></div></div>
+        </section>
+        <div id="clinician-main-content">
+        <!-- Manajemen ID klien. Tautan Sesi 1–15 diterbitkan dari kartu Kuesioner. -->
+        <div id="clinician-session-access" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="border-b border-white/70 pb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cornflower-deep">Manajemen Klien</span>
+            <h3 class="text-base font-bold text-slate-900">ID Klien</h3>
+            <p id="clinician-client-status" class="text-xs text-slate-600 mt-1"></p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="client-id-custom-input" type="text" maxlength="100" placeholder="Kode/ID Klien (mis. CLI-001)" aria-label="Kode atau ID klien" class="glass-input min-w-0 flex-1 px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-800" />
+            <button id="btn-new-client-id" type="button" class="glass-pill-btn px-4 py-2.5 rounded-xl text-xs font-semibold text-cornflower-deep">ID Klien Baru</button>
+          </div>
+          <p class="text-xs text-slate-500">Buat tautan pengisian Sesi 1–24 dari kartu Kuesioner. Sesi 25 dikeluarkan dari pengisian klien. Fitur Jurnaling Klien memiliki tautan dan penyimpanan terpisah.</p>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <button id="btn-reset-client-device" type="button" class="glass-pill-btn px-4 py-2.5 rounded-xl text-xs font-semibold text-cornflower-deep">Klien ganti HP? Reset akses</button>
+            <p class="text-xs text-slate-500">Satu klien terikat ke satu HP/browser. Pakai tombol ini bila klien melihat pesan “sudah diklaim pada perangkat lain”.</p>
+          </div>
+        </div>
+
+        <!-- Kontrol tautan kuisioner lama disimpan di template nonaktif untuk kompatibilitas skrip, tidak dirender ke pengguna. -->
+        <template id="retired-questionnaire-controls">
+          <input id="client-share-link-input" type="text" />
+          <div id="client-research-qr"></div>
+          <p id="questionnaire-link-status"></p>
+          <button id="btn-reset-locks" type="button"></button>
+          <button id="btn-copy-client-link" type="button"></button>
+          <button id="btn-share-client-link-wa" type="button"></button>
+          <button id="btn-reissue-client-link" type="button"></button>
+          <button id="btn-allow-sesi1" type="button"></button>
+          <button id="btn-allow-sesi2" type="button"></button>
+          <button id="btn-allow-sesi3" type="button"></button>
+          <button id="btn-allow-q-lgbtq" type="button"></button>
+          <button id="btn-allow-q-research" type="button"></button>
+        </template>
+
+        <!-- Dokumentasi klinis terstruktur: hanya dapat diakses konselor -->
+        <section id="clinician-documentation" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4" aria-labelledby="clinical-documentation-title">
+          <div class="border-b border-white/70 pb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cornflower-deep">Dokumentasi Klinis</span>
+            <h3 id="clinical-documentation-title" class="text-base font-bold text-slate-900">Profil, Wawancara, Observasi &amp; Keselamatan</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">Catatan profesional konselor. Lengkapi berdasarkan informasi yang benar-benar diperoleh; bedakan laporan klien, informasi pihak lain, dan observasi langsung.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white/70 p-4 space-y-3">
+            <h4 class="text-sm font-bold text-slate-900">Persetujuan klien, wali &amp; assent anak</h4>
+            <p class="text-xs text-slate-600">Catat proses persetujuan. Status ini bukan pengganti penjelasan, pemeriksaan kapasitas, atau ketentuan hukum yang berlaku.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="clinical-client-age" class="mb-1 block text-xs font-semibold text-slate-700">Usia klien (tahun)</label><input id="clinical-client-age" type="number" min="0" max="120" class="glass-input w-full rounded-xl p-2.5 text-sm" /></div>
+              <div><label for="clinical-consent-status" class="mb-1 block text-xs font-semibold text-slate-700">Persetujuan klien</label><select id="clinical-consent-status" class="glass-input w-full rounded-xl p-2.5 text-sm"><option value="belum">Belum didokumentasikan</option><option value="setuju">Setuju</option><option value="menolak">Menolak</option><option value="ditunda">Ditunda / perlu klarifikasi</option></select></div>
+              <div><label for="clinical-guardian-name" class="mb-1 block text-xs font-semibold text-slate-700">Nama orang tua / wali</label><input id="clinical-guardian-name" maxlength="200" class="glass-input w-full rounded-xl p-2.5 text-sm" /></div>
+              <div><label for="clinical-guardian-relationship" class="mb-1 block text-xs font-semibold text-slate-700">Hubungan dengan klien</label><input id="clinical-guardian-relationship" maxlength="120" class="glass-input w-full rounded-xl p-2.5 text-sm" /></div>
+              <div><label for="clinical-guardian-consent" class="mb-1 block text-xs font-semibold text-slate-700">Persetujuan orang tua / wali</label><select id="clinical-guardian-consent" class="glass-input w-full rounded-xl p-2.5 text-sm"><option value="belum">Belum didokumentasikan</option><option value="setuju">Setuju</option><option value="menolak">Menolak</option><option value="tidak-berlaku">Tidak berlaku</option></select></div>
+              <div><label for="clinical-child-assent" class="mb-1 block text-xs font-semibold text-slate-700">Assent anak / remaja</label><select id="clinical-child-assent" class="glass-input w-full rounded-xl p-2.5 text-sm"><option value="belum">Belum didokumentasikan</option><option value="setuju">Setuju</option><option value="menolak">Menolak</option><option value="belum-mampu-menilai">Belum mampu menilai / perlu asesmen kapasitas</option><option value="tidak-berlaku">Tidak berlaku</option></select></div>
+              <div class="sm:col-span-2"><label for="clinical-consent-notes" class="mb-1 block text-xs font-semibold text-slate-700">Catatan proses persetujuan</label><textarea id="clinical-consent-notes" rows="2" maxlength="3000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Tanggal, cara pemberian informasi, pertanyaan yang dijawab, dan pertimbangan kapasitas..."></textarea></div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-violet-200 bg-violet-50/60 p-4 space-y-3">
+            <h4 class="text-sm font-bold text-slate-900">Persetujuan khusus pemrosesan AI klinis Qwen (Cloudflare Workers AI)</h4>
+            <p class="text-xs leading-relaxed text-slate-700">Bila disetujui klien, data asesmen minimum yang sudah disanitasi dapat diproses untuk menyusun analisis sementara oleh Qwen (Cloudflare Workers AI) dan, bila klien menyetujui pilihan multi-AI pada tautannya, juga xAI Grok serta OpenRouter secara bergantian atau bersama. Jelaskan kategori data, tujuan, pemroses, wilayah pemrosesan, retensi, dan hak menolak/menarik persetujuan tanpa mengurangi layanan. Hasil hanya draf, bukan diagnosis atau keputusan klinis, dan wajib diverifikasi serta disempurnakan psikolog/psikiater. Persetujuan ini tidak mengaktifkan provider atau mengirim data dengan sendirinya.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="clinical-ai-cloudflare-consent-status" class="mb-1 block text-xs font-semibold text-slate-700">Persetujuan klien atas penggunaan Qwen melalui Cloudflare Workers AI</label><select id="clinical-ai-cloudflare-consent-status" class="glass-input w-full rounded-xl p-2.5 text-sm"><option value="belum">Belum didokumentasikan</option><option value="setuju">Setuju secara eksplisit</option><option value="menolak">Menolak</option><option value="ditunda">Ditunda / perlu klarifikasi</option></select></div>
+              <div><label for="clinical-ai-cloudflare-consent-notes" class="mb-1 block text-xs font-semibold text-slate-700">Catatan persetujuan Qwen / Cloudflare Workers AI</label><textarea id="clinical-ai-cloudflare-consent-notes" rows="2" maxlength="3000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Catat bahwa klien diberi tahu penggunaan model Qwen pada Cloudflare Workers AI, tanggal/metode, tujuan, kategori data, lokasi/retensi, dan hak menolak atau menarik persetujuan."></textarea></div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white/70 p-4">
+            <p class="text-xs leading-relaxed text-slate-600">Google Gemini tidak dipakai untuk data klien. Penyedia lain hanya dipakai bila klien sudah menandatangani formulir yang memuat pemberitahuan pemrosesan otomatis. HMAC audit, checkpoint sesi, sanitasi backend, dan isolasi preview tetap wajib.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label for="clinical-referral" class="mb-1 block text-xs font-semibold text-slate-700">Tujuan / pertanyaan rujukan</label><textarea id="clinical-referral" rows="2" maxlength="3000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Alasan asesmen dan pertanyaan yang ingin dijawab..."></textarea></div>
+            <div><label for="clinical-background" class="mb-1 block text-xs font-semibold text-slate-700">Latar belakang relevan</label><textarea id="clinical-background" rows="2" maxlength="5000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Riwayat, pendidikan/pekerjaan, keluarga, sosial, budaya, bahasa..."></textarea></div>
+            <div><label for="clinical-interview" class="mb-1 block text-xs font-semibold text-slate-700">Ringkasan wawancara</label><textarea id="clinical-interview" rows="4" maxlength="8000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Keluhan utama, onset, durasi, frekuensi, pemicu, dampak fungsi, riwayat layanan..."></textarea></div>
+            <div><label for="clinical-observation" class="mb-1 block text-xs font-semibold text-slate-700">Observasi langsung / status mental</label><textarea id="clinical-observation" rows="4" maxlength="8000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Perilaku yang teramati, penampilan, afek, suasana perasaan, proses pikir, komunikasi..."></textarea></div>
+            <div><label for="clinical-informants" class="mb-1 block text-xs font-semibold text-slate-700">Sumber informasi / multi-informan</label><textarea id="clinical-informants" rows="3" maxlength="5000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Klien, orang tua/wali, guru, atau sumber lain; catat persetujuan dan perbedaan informasi."></textarea></div>
+            <div><label for="clinical-functioning" class="mb-1 block text-xs font-semibold text-slate-700">Fungsi sehari-hari &amp; faktor konteks</label><textarea id="clinical-functioning" rows="3" maxlength="5000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Fungsi akademik/kerja, relasi, tidur, aktivitas, konteks budaya dan lingkungan..."></textarea></div>
+          </div>
+          <section class="rounded-xl border border-violet-200 bg-violet-50/50 p-4 space-y-3" aria-labelledby="sesi25-interview-title">
+            <div><span class="text-xs font-semibold uppercase tracking-wider text-violet-800">Khusus Sesi 25 · Pemeriksa</span><h4 id="sesi25-interview-title" class="text-sm font-bold text-slate-900">Panduan Wawancara Semi-Terstruktur Berperspektif Trauma</h4><p class="mt-1 text-xs leading-relaxed text-slate-700">Gunakan hanya setelah persetujuan dan pemeriksaan kesiapan. Klien mengendalikan kedalaman cerita; tidak perlu meminta detail grafis atau memaksa pengungkapan. Hentikan atau alihkan bila muncul distress, disorientasi, atau kebutuhan keselamatan.</p></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="s25-interview-readiness" class="block text-xs font-semibold text-slate-800 mb-1">Kesiapan, persetujuan, dan batas topik</label><textarea id="s25-interview-readiness" rows="3" maxlength="3000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Persetujuan eksplisit, tujuan, hak melewati/berhenti, dukungan yang tersedia, kesiapan saat ini..."></textarea></div>
+              <div><label for="s25-interview-narrative" class="block text-xs font-semibold text-slate-800 mb-1">Ringkasan narasi dengan kata-kata klien</label><textarea id="s25-interview-narrative" rows="3" maxlength="6000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Catat ringkasan faktual; pisahkan kutipan langsung dari parafrasa pemeriksa..."></textarea></div>
+              <div><label for="s25-interview-timeline" class="block text-xs font-semibold text-slate-800 mb-1">Kronologi umum dan konteks (tanpa detail yang tidak perlu)</label><textarea id="s25-interview-timeline" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Periode/perkiraan waktu, konteks, perubahan kehidupan; tandai bagian yang belum pasti..."></textarea></div>
+              <div><label for="s25-interview-impact" class="block text-xs font-semibold text-slate-800 mb-1">Dampak saat ini dan fungsi sehari-hari</label><textarea id="s25-interview-impact" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Emosi, tidur, konsentrasi, relasi, pekerjaan/pendidikan, aktivitas; frekuensi dan intensitas menurut klien..."></textarea></div>
+              <div><label for="s25-interview-triggers" class="block text-xs font-semibold text-slate-800 mb-1">Pemicu, respons, dan kebutuhan saat ini</label><textarea id="s25-interview-triggers" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Situasi yang memicu, respons tubuh/pikiran/perasaan, kebutuhan rasa aman; jangan menyimpulkan sebab-akibat..."></textarea></div>
+              <div><label for="s25-interview-coping" class="block text-xs font-semibold text-slate-800 mb-1">Strategi koping, dukungan, dan sumber daya</label><textarea id="s25-interview-coping" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Hal yang membantu/tidak membantu, orang tepercaya, kekuatan, preferensi dukungan..."></textarea></div>
+            </div>
+          </section>
+          <section class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3" aria-labelledby="sesi25-theme-title">
+            <div><span class="text-xs font-semibold uppercase tracking-wider text-indigo-800">Khusus Sesi 25 · Analisis kualitatif</span><h4 id="sesi25-theme-title" class="text-sm font-bold text-slate-900">Matriks Analisis Tematik dan Validasi Klien</h4><p class="mt-1 text-xs leading-relaxed text-slate-700">Isi secara manual setelah membaca jawaban SCT/narasi dan wawancara. Tema adalah hipotesis kerja, bukan fakta tersembunyi, bukti trauma, atau diagnosis. Cantumkan bukti yang mendukung sekaligus data yang tidak sesuai.</p></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="s25-theme-candidates" class="block text-xs font-semibold text-slate-800 mb-1">Tema/kategori sementara (maks. 3–5)</label><textarea id="s25-theme-candidates" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Contoh kategori deskriptif: rasa aman, kepercayaan, kehilangan, penghindaran, dukungan..."></textarea></div>
+              <div><label for="s25-theme-evidence" class="block text-xs font-semibold text-slate-800 mb-1">Bukti tekstual dan sumbernya</label><textarea id="s25-theme-evidence" rows="3" maxlength="5000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Kutipan/rujukan butir, konteks wawancara, atau observasi; tandai sumber secara jelas..."></textarea></div>
+              <div><label for="s25-theme-counterevidence" class="block text-xs font-semibold text-slate-800 mb-1">Data alternatif, pengecualian, dan ketidakpastian</label><textarea id="s25-theme-counterevidence" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Temuan yang tidak mendukung tema, penjelasan alternatif, informasi yang belum tersedia..."></textarea></div>
+              <div><label for="s25-theme-client-check" class="block text-xs font-semibold text-slate-800 mb-1">Konfirmasi/koreksi dari klien</label><textarea id="s25-theme-client-check" rows="3" maxlength="3000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Apa yang dirasa sesuai/tidak sesuai oleh klien? Catat koreksi dan pilihan istilah klien..."></textarea></div>
+              <div><label for="s25-theme-formulation" class="block text-xs font-semibold text-slate-800 mb-1">Sintesis sementara lintas sumber</label><textarea id="s25-theme-formulation" rows="3" maxlength="5000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Hubungkan hanya data yang relevan; bedakan laporan diri, observasi, dan interpretasi pemeriksa..."></textarea></div>
+              <div><label for="s25-theme-next-steps" class="block text-xs font-semibold text-slate-800 mb-1">Kebutuhan dukungan dan langkah berikutnya</label><textarea id="s25-theme-next-steps" rows="3" maxlength="3000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Prioritas yang disepakati, stabilisasi, dukungan, rujukan, dan topik yang belum aman dibahas..."></textarea></div>
+            </div>
+          </section>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-3">
+            <div><h4 class="text-sm font-bold text-amber-950">Skrining keselamatan dan tindak lanjut</h4><p class="mt-1 text-xs text-amber-900">Peringatan dari kuesioner bukan penilaian risiko lengkap. Lakukan asesmen langsung sesuai kompetensi dan protokol layanan.</p></div>
+            <div><label for="clinical-risk-status" class="mb-1 block text-xs font-semibold text-slate-800">Status pemeriksaan keselamatan</label><select id="clinical-risk-status" class="glass-input w-full rounded-xl p-2.5 text-sm"><option value="belum">Belum diperiksa / belum diketahui</option><option value="tidak-teridentifikasi">Tidak teridentifikasi pada pemeriksaan saat ini</option><option value="perlu-pendalaman">Perlu pendalaman lebih lanjut</option><option value="ada-kekhawatiran">Ada kekhawatiran keselamatan</option><option value="rujukan-darurat">Perlu tindakan segera / rujukan darurat</option></select></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="clinical-risk-assessment" class="mb-1 block text-xs font-semibold text-slate-700">Temuan asesmen risiko &amp; faktor protektif</label><textarea id="clinical-risk-assessment" rows="3" maxlength="6000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Temuan, sumber informasi, faktor risiko/protektif, dasar pertimbangan..."></textarea></div>
+              <div><label for="clinical-safety-plan" class="mb-1 block text-xs font-semibold text-slate-700">Rencana keselamatan / respons krisis</label><textarea id="clinical-safety-plan" rows="3" maxlength="6000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Tanda peringatan, strategi, kontak dukungan, layanan darurat, langkah konkret..."></textarea></div>
+              <div><label for="clinical-referral-plan" class="mb-1 block text-xs font-semibold text-slate-700">Rujukan dan tindak lanjut</label><textarea id="clinical-referral-plan" rows="3" maxlength="5000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Tujuan rujukan, alasan, tanggal, status, rencana follow-up..."></textarea></div>
+              <div><label for="clinical-protective-factors" class="mb-1 block text-xs font-semibold text-slate-700">Kekuatan dan faktor pelindung</label><textarea id="clinical-protective-factors" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Dukungan sosial, keterampilan koping, nilai, motivasi, akses layanan..."></textarea></div>
+            </div>
+          </div>
+                  <!-- Tata Kelola Risiko, Rujukan Sp.KJ & Formulasi Kasus -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4" aria-labelledby="clinical-safety-formulation-title">
+          <div class="border-b border-white/70 pb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cornflower-deep">Tata Kelola Risiko, Rujukan Medis &amp; Formulasi Kasus (APA &amp; PDSKJI)</span>
+            <h3 id="clinical-safety-formulation-title" class="text-base font-bold text-slate-900">Safety Screening, Safety Plan, Rujukan Sp.KJ &amp; Case Conceptualization</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">Dokumentasikan hasil pemeriksaan klinis langsung. Checklist ini adalah penanda temuan, bukan alat prediksi atau klasifikasi risiko otomatis.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card p-4 rounded-xl space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-800">Safety Screening &amp; Safety Plan</div>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="risk-suicidal-ideation" type="checkbox" class="w-4 h-4 accent-[#6495ED]" /><span>Terdapat ideasi / pikiran melukai diri atau mengakhiri hidup</span></label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="risk-intent-plan" type="checkbox" class="w-4 h-4 accent-[#6495ED]" /><span>Ada rencana, niat, atau akses sarana (perlu langkah keselamatan segera)</span></label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="risk-protective-factor" type="checkbox" class="w-4 h-4 accent-[#6495ED]" /><span>Terdapat faktor protektif / kontak dukungan darurat yang aktif</span></label>
+              <textarea id="clinician-safety-plan" rows="3" maxlength="6000" placeholder="Tanda peringatan awal, strategi koping mandiri, orang/layanan pendukung darurat..." class="glass-input w-full p-2.5 rounded-xl focus:outline-none text-xs"></textarea>
+            </div>
+            <div class="glass-card p-4 rounded-xl space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-800">Indikator Rujukan Dokter Sp.KJ (PDSKJI)</div>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="ref-spkj-somatic" type="checkbox" class="w-4 h-4 accent-[#6495ED]" /><span>Gejala somatik/vegetatif berat, gangguan tidur/nafsu makan persisten</span></label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="ref-spkj-psychotic-dissoc" type="checkbox" class="w-4 h-4 accent-[#6495ED]" /><span>Indikasi gejala psikotik, disosiasi berat, atau hendaya fungsi berat</span></label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input id="ref-spkj-pharmacotherapy" type="checkbox" class="w-4 h-4 accent-[#6495ED]" /><span>Diperlukan evaluasi diagnostik psikiatris &amp; pertimbangan farmakoterapi</span></label>
+              <textarea id="clinician-spkj-notes" rows="3" maxlength="5000" placeholder="Catatan koordinasi / rujukan dokter Sp.KJ..." class="glass-input w-full p-2.5 rounded-xl focus:outline-none text-xs"></textarea>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div><label for="cc-predisposing" class="block text-xs font-semibold text-slate-700 mb-1">Predisposisi (Riwayat Awal, Pola Asuh, ACEs, Relasi)</label><textarea id="cc-predisposing" rows="2" maxlength="6000" class="glass-input w-full p-2.5 rounded-xl focus:outline-none text-xs"></textarea></div>
+            <div><label for="cc-precipitating" class="block text-xs font-semibold text-slate-700 mb-1">Presipitasi (Pemicu Stresor / Peristiwa Menekan)</label><textarea id="cc-precipitating" rows="2" maxlength="6000" class="glass-input w-full p-2.5 rounded-xl focus:outline-none text-xs"></textarea></div>
+            <div><label for="cc-maintaining" class="block text-xs font-semibold text-slate-700 mb-1">Pemeliharaan (Regulasi Emosi, Penghindaran, Pola Koping)</label><textarea id="cc-maintaining" rows="2" maxlength="6000" class="glass-input w-full p-2.5 rounded-xl focus:outline-none text-xs"></textarea></div>
+            <div><label for="cc-protective" class="block text-xs font-semibold text-slate-700 mb-1">Protektif &amp; Validitas Silang (Wawancara, Observasi &amp; Konsistensi)</label><textarea id="cc-protective" rows="2" maxlength="6000" class="glass-input w-full p-2.5 rounded-xl focus:outline-none text-xs"></textarea></div>
+          </div>
+        </div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label for="clinical-formulation" class="mb-1 block text-xs font-semibold text-slate-700">Formulasi / hipotesis klinis sementara</label><textarea id="clinical-formulation" rows="3" maxlength="6000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Integrasi data dan hipotesis kerja; hindari kesimpulan yang melampaui bukti."></textarea></div>
+            <div><label for="clinical-limitations" class="mb-1 block text-xs font-semibold text-slate-700">Keterbatasan asesmen</label><textarea id="clinical-limitations" rows="3" maxlength="4000" class="glass-input w-full rounded-xl p-3 text-sm" placeholder="Data belum tersedia, keterbatasan instrumen, bahasa, kondisi administrasi, sumber bias..."></textarea></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white/70 p-4 space-y-2">
+            <h4 class="text-sm font-bold text-slate-900">Audit aktivitas dokumentasi</h4>
+            <p class="text-xs text-slate-600">Log mencatat akses dan perubahan tanpa menyalin isi catatan klinis.</p>
+            <p id="clinical-audit-integrity-status" class="text-xs font-medium text-amber-800" role="status">Status integritas belum diperiksa.</p>
+            <ol id="clinical-audit-list" class="list-decimal pl-5 space-y-1 text-xs text-slate-600" aria-live="polite"><li>Riwayat belum dimuat.</li></ol>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-white/70 pt-3">
+            <p id="clinical-documentation-status" class="text-xs text-slate-500" role="status">Catatan belum dimuat.</p>
+            <button id="btn-save-clinical-documentation" type="button" class="rounded-xl bg-[#142B4A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#203D60]">Simpan Dokumentasi Klinis</button>
+          </div>
+        </section>
+
+
+        <section id="client-summary-menu" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3" aria-label="Dokumen untuk klien">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div><span class="text-xs font-semibold uppercase tracking-wider text-cornflower-deep">Dokumen untuk Klien</span><h3 class="text-base font-bold text-slate-900">Lembar Ringkasan Hasil &amp; Perkembangan Psikologis (Untuk Klien)</h3><p class="text-xs text-slate-600 mt-1">Susun ringkasan yang komunikatif, tinjau, simpan, dan cetak sebagai PDF A4.</p></div>
+            <button id="btn-open-client-summary" type="button" class="shrink-0 rounded-xl bg-[#142B4A] px-4 py-3 text-sm font-bold text-white hover:bg-[#203D60]">Buka Lembar Ringkasan</button>
+          </div>
+          <p id="client-summary-menu-status" class="text-xs text-slate-500" role="status" aria-live="polite">Pilih klien terlebih dahulu untuk membuka dokumennya.</p>
+        </section>
+        <section id="client-summary-workspace" class="hidden space-y-4" aria-labelledby="client-summary-title">
+          <div class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-slate-200 pb-3">
+              <div><h2 id="client-summary-title" class="text-lg font-bold text-slate-900">Lembar Ringkasan Hasil &amp; Perkembangan Psikologis</h2><p class="text-xs text-slate-600 mt-1">Editor pemeriksa · Dokumen terpisah dari catatan klinis internal</p></div>
+              <span id="client-summary-status-badge" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">Draf Pemeriksa</span>
+            </div>
+            <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs leading-relaxed text-slate-700">Gunakan bahasa yang mudah dipahami dan hanya cantumkan informasi yang relevan untuk klien. Jangan masukkan skor mentah, catatan proses, hipotesis internal yang belum dikomunikasikan, atau identitas pihak ketiga. Semua isi wajib ditinjau pemeriksa sebelum dibahas atau diberikan.</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="text-xs font-semibold text-slate-700">Nama / Kode Klien<input id="cs-edit-client-name" maxlength="120" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" /></label>
+              <label class="text-xs font-semibold text-slate-700">Tanggal Ringkasan<input id="cs-edit-date" type="date" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" /></label>
+              <label class="text-xs font-semibold text-slate-700">Periode Sesi<input id="cs-edit-session-range" maxlength="120" placeholder="Sesi ke-1 s.d. Sesi ke-3" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" /></label>
+              <label class="text-xs font-semibold text-slate-700">Nama Profesional / Pemeriksa<input id="cs-edit-practitioner" maxlength="160" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" /></label>
+            </div>
+            <div class="space-y-3">
+              <label class="block text-xs font-bold text-slate-800">1. Gambaran Kondisi Psikologis / Formulasi Klinis<textarea id="cs-edit-formulation" maxlength="2500" rows="4" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" placeholder="Jelaskan pemahaman kondisi saat ini dengan bahasa yang jelas, kontekstual, dan tidak menghakimi."></textarea></label>
+              <label class="block text-xs font-bold text-slate-800">Makna Hasil Asesmen dalam Keseharian<textarea id="cs-edit-assessment-highlights" maxlength="5000" rows="4" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" placeholder="Tuliskan satu temuan per baris dengan makna fungsional yang mudah dipahami klien. Hindari skor mentah."></textarea></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block text-xs font-bold text-slate-800">Pemicu / Stresor Utama<textarea id="cs-edit-triggers" maxlength="2500" rows="3" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" placeholder="Satu poin per baris; samarkan identitas pihak ketiga."></textarea></label>
+                <label class="block text-xs font-bold text-slate-800">Kekuatan &amp; Sumber Daya Klien<textarea id="cs-edit-strengths" maxlength="2500" rows="3" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" placeholder="Kapasitas, strategi, dukungan, atau nilai yang membantu klien."></textarea></label>
+              </div>
+              <div class="border-t border-slate-200 pt-3 space-y-3">
+                <h3 class="text-sm font-bold text-slate-900">2. Perkembangan Psikologis &amp; Proses Layanan</h3>
+                <label class="block text-xs font-semibold text-slate-800">Kemajuan yang Teramati<textarea id="cs-edit-improvements" maxlength="3000" rows="3" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" placeholder="Satu poin per baris. Catat perubahan yang benar-benar teramati atau dilaporkan."></textarea></label>
+                <label class="block text-xs font-semibold text-slate-800">Area yang Masih Membutuhkan Latihan<textarea id="cs-edit-focus-areas" maxlength="3000" rows="3" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" placeholder="Satu poin per baris, dengan bahasa suportif."></textarea></label>
+                <label class="block text-xs font-semibold text-slate-800">Respons / Keterlibatan Klien<textarea id="cs-edit-engagement" maxlength="1000" rows="2" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal"></textarea></label>
+              </div>
+              <div class="border-t border-slate-200 pt-3 space-y-3">
+                <h3 class="text-sm font-bold text-slate-900">3. Rencana Tindak Lanjut &amp; Rekomendasi Bersama</h3>
+                <label class="block text-xs font-semibold text-slate-800">Fokus Sesi Berikutnya<input id="cs-edit-next-focus" maxlength="1000" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" /></label>
+                <label class="block text-xs font-semibold text-slate-800">Latihan Mandiri Antar-Sesi<textarea id="cs-edit-home-practice" maxlength="3000" rows="3" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" placeholder="Satu latihan per baris. Sertakan batas aman atau kapan latihan dihentikan."></textarea></label>
+                <label class="block text-xs font-semibold text-slate-800">Rujukan / Kolaborasi Tambahan<input id="cs-edit-referral" maxlength="800" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" /></label>
+              </div>
+              <div class="border-t border-slate-200 pt-3 space-y-2">
+                <h3 class="text-sm font-bold text-slate-900">4. Catatan Batasan &amp; Hak Klarifikasi Klien</h3>
+                <p class="text-xs leading-relaxed text-slate-600">Ringkasan ini menggambarkan pemahaman pada periode evaluasi dan dapat diperbarui seiring informasi baru. Klien berhak bertanya, meminta penjelasan ulang, atau menyampaikan sudut pandang tambahan. Kerahasiaan mengikuti persetujuan layanan dan batas keselamatan yang berlaku.</p>
+                <label class="flex items-start gap-2 text-xs text-slate-700"><input id="cs-edit-discussed" type="checkbox" class="mt-0.5" /> Catat bahwa isi ringkasan telah dibahas bersama klien (hanya centang setelah diskusi benar-benar berlangsung).</label>
+                <label class="block text-xs font-semibold text-slate-800">Tanggal Diskusi<input id="cs-edit-discussion-date" type="date" class="glass-input mt-1 w-full rounded-xl p-3 text-sm font-normal" /></label>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-200 pt-4">
+              <p id="client-summary-feedback" class="text-xs text-slate-600" role="status" aria-live="polite">Ringkasan belum dimuat.</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-client-summary-save" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800">Simpan Draf</button>
+                <button id="btn-client-summary-ready" type="button" class="rounded-xl bg-[#142B4A] px-4 py-2.5 text-xs font-bold text-white">Tandai Siap Dibahas</button>
+                <button id="btn-client-summary-discussed" type="button" class="rounded-xl border border-violet-300 bg-violet-50 px-4 py-2.5 text-xs font-bold text-violet-900">Catat Sudah Dibahas</button>
+                <button id="btn-client-summary-print" type="button" class="rounded-xl border border-blue-300 bg-white px-4 py-2.5 text-xs font-bold text-blue-800">Cetak / PDF Klien</button>
+                <button id="btn-client-summary-close" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600">Tutup</button>
+              </div>
+            </div>
+          </div>
+          <article id="client-summary-print-area" class="client-summary-sheet hidden" aria-label="Pratinjau dokumen klien">
+            <header class="client-summary-print-header"><h1>Lembar Ringkasan Hasil &amp; Perkembangan Psikologis</h1><p>Ringkasan Komunikatif untuk Klien</p><span id="cs-print-status">Draf Pemeriksa</span></header>
+            <div class="client-summary-print-meta"><p><strong>Nama / Kode Klien:</strong> <span id="cs-print-name"></span></p><p><strong>Periode Sesi:</strong> <span id="cs-print-range"></span></p><p><strong>Tanggal Ringkasan:</strong> <span id="cs-print-date"></span></p><p><strong>Pemeriksa:</strong> <span id="cs-print-practitioner"></span></p></div>
+            <section><h2>1. Gambaran Kondisi Psikologis &amp; Makna Asesmen</h2><p id="cs-print-formulation"></p><div id="cs-print-highlights"></div><div class="client-summary-print-grid"><div><h3>Pemicu &amp; Stresor Utama</h3><ul id="cs-print-triggers"></ul></div><div><h3>Kekuatan &amp; Sumber Daya Klien</h3><ul id="cs-print-strengths"></ul></div></div></section>
+            <section><h2>2. Perkembangan Psikologis &amp; Proses Layanan</h2><h3>Kemajuan yang Teramati</h3><ul id="cs-print-improvements"></ul><h3>Area yang Masih Membutuhkan Latihan</h3><ul id="cs-print-focus"></ul><p id="cs-print-engagement"></p></section>
+            <section><h2>3. Rencana Tindak Lanjut &amp; Rekomendasi Bersama</h2><p><strong>Fokus Sesi Berikutnya:</strong> <span id="cs-print-next"></span></p><h3>Latihan Mandiri Antar-Sesi</h3><ul id="cs-print-practice"></ul><p><strong>Rujukan / Kolaborasi:</strong> <span id="cs-print-referral"></span></p></section>
+            <footer><p><strong>Catatan Etik &amp; Hak Klarifikasi:</strong> Ringkasan ini tidak memuat catatan proses mentah atau informasi rahasia pihak ketiga. Klien berhak bertanya dan menyampaikan klarifikasi. Gambaran kondisi bersifat kontekstual dan dapat diperbarui sesuai perkembangan.</p><div class="client-summary-print-sign"><div>Pemeriksa / Konselor<br/><span id="cs-print-signature"></span></div><div>Konfirmasi Diskusi Bersama Klien<br/><span id="cs-print-discussion"></span></div></div></footer>
+          </article>
+        </section>
+        <section id="dashboard-summary-view" class="space-y-4">
+        <div id="ai-clinical-runtime" class="hidden" aria-hidden="true">
+          <p id="ai-provider-readiness"></p>
+          <p id="ai-clinical-status"></p>
+          <div id="ai-clinical-result" class="hidden">
+            <span id="ai-provider-label"></span>
+            <div id="ai-clinical-sections"></div>
+            <p id="ai-clinical-review"></p>
+          </div>
+        </div>
+        <!-- Header Laporan & Tombol Cetak PDF -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-cornflower-deep">
+              Dokumen Internal Pemeriksa &bull; Rahasia
+            </span>
+            <h2 id="report-client-title" class="text-xl font-bold text-slate-900 mt-0.5">Klien</h2>
+            <p id="report-meta" class="text-xs text-slate-600 mt-1"></p>
+            <section id="clinical-report-status-panel" class="report-workflow-wrapper mt-4" aria-label="Status laporan klinis">
+              <div class="glass-card status-toolbar">
+                <div class="status-left">
+                  <span id="clinical-report-status-badge" class="status-badge" data-status="draft" role="status" aria-live="polite">DRAF AWAL • Perlu Tinjauan Pemeriksa</span>
+                  <p id="clinical-report-status-message" class="status-subtext">Status laporan diverifikasi dari server.</p>
+                </div>
+                <div class="status-actions">
+                  <button id="btn-report-finalize" type="button" class="report-btn report-btn-primary">Kirim ke Antrean Pemeriksaan</button>
+                  <button id="btn-report-archive" type="button" class="report-btn report-btn-outline" hidden disabled>Arsipkan Laporan</button>
+                  <button id="btn-report-reopen" type="button" class="report-btn report-btn-outline" hidden disabled>Buka Kembali untuk Ditinjau</button>
+                </div>
+              </div>
+              <section class="glass-card critical-panel" aria-labelledby="critical-flags-title">
+                <div class="critical-header">
+                  <div><h3 id="critical-flags-title" class="panel-title">Konfirmasi Peninjauan Item &amp; Flag Kritis</h3>
+                    <p class="panel-subtitle">Tinjau seluruh temuan kritis yang dihitung server sebelum menyetujui laporan.</p></div>
+                  <span id="critical-flags-count" class="count-pill">0 Item</span>
+                </div>
+                <ul id="critical-flags-list" class="critical-list"><li class="critical-empty">Memuat flag kritis dari server…</li></ul>
+                <label class="ack-checkbox-row" for="chk-ack-critical-flags">
+                  <input type="checkbox" id="chk-ack-critical-flags" />
+                  <span>Saya telah meninjau seluruh item/flag kritis serta memastikan tindak lanjut yang diperlukan.</span>
+                </label>
+                <div class="mt-4 flex flex-wrap gap-2 no-print" aria-label="Aksi dokumen klinis">
+                  <button id="btn-print-pdf" type="button" class="px-4 py-2.5 rounded-xl bg-cornflower hover:bg-cornflower-dark text-white text-xs font-bold shadow-sm cursor-pointer">
+                    Cetak / Simpan PDF Klinis
+                  </button>
+                  <button id="btn-copy-summary" type="button" class="glass-pill-btn px-3.5 py-2 rounded-xl hover:bg-white/90 text-cornflower-deep text-xs font-semibold cursor-pointer">
+                    Salin Ringkasan
+                  </button>
+                  <button id="btn-share-wa" type="button" class="glass-pill-btn px-3.5 py-2 rounded-xl hover:bg-white/90 text-cornflower-deep text-xs font-semibold cursor-pointer">
+                    Kirim WA
+                  </button>
+                </div>
+                <details id="clinical-report-editor-details" class="mt-4 rounded-xl border border-slate-200 bg-white/80 p-3">
+                  <summary class="cursor-pointer list-none text-sm font-semibold text-slate-700">
+                    Edit isi draf laporan (7 bagian)
+                  </summary>
+                  <div class="mt-3 space-y-3">
+                    <p class="panel-subtitle">Periksa dan edit isi draf. Perubahan disimpan ke server dengan nomor revisi; konflik dari perangkat lain akan ditolak agar tidak saling menimpa.</p>
+                    <div id="clinical-report-editor" class="space-y-3">
+                      <p class="text-xs text-slate-500">Pilih klien dan sesi yang memiliki draf untuk memuat editor laporan.</p>
+                    </div>
+                    <div class="flex justify-end">
+                      <button id="btn-report-save-content" type="button" class="rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#203D60]">Simpan Perubahan Laporan</button>
+                    </div>
+                  </div>
+                </details>
+              </section>
+            </section>
+            <template id="clinician-lgbtq-summary-template"><textarea id="clinician-lgbtq-notes"></textarea><button id="btn-save-clinician-lgbtq-notes" type="button"></button><span id="clinician-lgbtq-save-status"></span></template>
+            <span id="clinical-sync-badge" class="inline-flex mt-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-900">Siap Sinkronisasi</span>
+          </div>
+        </div>
+
+        <!-- Alert Red Flag -->
+        <div id="clinical-alerts" class="space-y-3"></div>
+
+        <div id="response-validity-box" class="mb-4"></div>
+        <section id="clinical-governance-panel" class="hidden" aria-hidden="true"><div id="longitudinal-trend-box"></div><div id="consent-log-summary"></div><textarea id="soap-subjective"></textarea><textarea id="soap-objective"></textarea><textarea id="soap-assessment"></textarea><textarea id="soap-plan"></textarea><input id="client-link-ttl-days" value="7"><button id="btn-save-link-ttl" type="button"></button><button id="btn-save-soap" type="button"></button><button id="btn-print-spkj-referral" type="button"></button><button id="btn-anonymize-client" type="button"></button><button id="btn-retention-delete" type="button"></button><p id="governance-action-status"></p></section>
+
+        <!-- Ringkasan Skor & Hasil Instrumen: satu section datar, tanpa kartu bertingkat -->
+        <section id="assessment-score-section" class="hasil-page hasil-section" aria-labelledby="assessment-score-title">
+          <h3 id="assessment-score-title" class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">
+            2. Ringkasan Skor & Hasil Instrumen
+          </h3>
+          <div id="score-cards-grid" class="score-results-host"></div>
+        </section>
+
+        <!-- Rekomendasi Intervensi Klinis: section datar -->
+        <section class="hasil-section" aria-labelledby="intervention-recommendations-title">
+          <h3 id="intervention-recommendations-title" class="text-base font-bold">Rekomendasi Arah Intervensi Klinis</h3>
+          <p class="text-xs">
+            Arah tindak lanjut awal berdasarkan hasil skoring instrumen. Ini bukan hasil observasi otomatis atau keputusan terapi; integrasikan dengan wawancara, observasi langsung konselor, konteks, dan preferensi klien.
+          </p>
+          <div id="intervention-recommendations" class="space-y-3"></div>
+        </section>
+        </section>
+      </div>
+
+      </div>
+    </section>
+
+  </main>
+
+
+
+  <!-- Dialog Edit Profil Konselor -->
+  <div id="counselor-profile-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/50 p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="counselor-profile-title">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="counselor-profile-title" class="text-lg font-bold text-slate-900">Edit Profil Konselor</h2>
+          <p class="mt-1 text-xs text-slate-500">Ubah foto dan nama yang ditampilkan pada dashboard.</p>
+        </div>
+        <button id="btn-close-counselor-profile" type="button" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100" aria-label="Tutup">✕</button>
+      </div>
+      <div class="mt-5 flex items-center gap-4">
+        <div class="counselor-avatar shrink-0 overflow-hidden" style="width:4rem;height:4rem;">
+          <img id="counselor-profile-preview-photo" class="hidden h-full w-full object-cover" alt="Pratinjau foto profil" />
+          <span id="counselor-profile-preview-initials">DF</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <label for="counselor-profile-photo-input" class="mb-1 block text-xs font-semibold text-slate-700">Foto Profil</label>
+          <input id="counselor-profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700" />
+          <p class="mt-1 text-[10px] text-slate-500">Foto akan dipotong persegi dan dioptimalkan otomatis.</p>
+        </div>
+      </div>
+      <div class="mt-5">
+        <label for="counselor-profile-name-input" class="mb-1 block text-xs font-semibold text-slate-700">Nama Lengkap Konselor</label>
+        <input id="counselor-profile-name-input" type="text" maxlength="120" autocomplete="name" placeholder="Masukkan nama lengkap" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+      </div>
+      <div class="mt-4">
+        <label for="counselor-profile-whatsapp-input" class="mb-1 block text-xs font-semibold text-slate-700">WhatsApp Konselor (dengan kode negara)</label>
+        <input id="counselor-profile-whatsapp-input" type="tel" inputmode="numeric" maxlength="18" autocomplete="tel" placeholder="Contoh: 62812xxxxxxxx" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+        <p class="mt-1 text-[10px] text-slate-500">Nomor ini ditampilkan kepada klien sebagai kontak bantuan pada tautan Sesi Menggambar.</p>
+      </div>
+      <div class="mt-4">
+        <label for="counselor-profile-profession-input" class="mb-1 block text-xs font-semibold text-slate-700">Pekerjaan</label>
+        <select id="counselor-profile-profession-input" required class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+          <option value="">Pilih pekerjaan</option>
+          <option value="Peer Counselor">Peer Counselor</option>
+          <option value="Psikolog Klinis">Psikolog Klinis</option>
+          <option value="Psikiatri">Psikiatri</option>
+        </select>
+      </div>
+      <p id="counselor-profile-error" class="mt-3 hidden text-xs font-medium text-red-600" role="alert"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="btn-cancel-counselor-profile" type="button" class="glass-pill-btn rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-700">Batal</button>
+        <button id="btn-save-counselor-profile" type="button" class="rounded-xl bg-[#142B4A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#203D60]">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pengaturan akun: kontrol yang memerlukan backend khusus tidak ditampilkan sebagai aktif sebelum verifikasi server tersedia. -->
+  <div id="counselor-settings-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/50 p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="counselor-settings-title">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="counselor-settings-title" class="text-lg font-bold text-slate-900">Pengaturan Akun</h2>
+          <p class="mt-1 text-xs text-slate-500">Keamanan perangkat dan kolaborasi profesional.</p>
+        </div>
+        <button id="btn-close-counselor-settings" type="button" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100" aria-label="Tutup pengaturan">✕</button>
+      </div>
+      <div class="mt-5 space-y-3">
+        <section class="rounded-xl border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-900">Aktivasi biometrik</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Belum aktif. Aktivasi memerlukan pendaftaran passkey/WebAuthn dan verifikasi server agar biometrik tidak sekadar menjadi kunci lokal yang mudah dilewati.</p>
+          <span class="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800">Belum diaktifkan</span>
+        </section>
+        <section class="rounded-xl border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-900">Kolaborasi klinis multidisiplin</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Peer Counselor, Psikolog Klinis, dan Psikiater menggunakan data klien bersama. Setiap akun memiliki identitas login sendiri dan aktivitas profesional dicatat.</p>
+          <span class="mt-2 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-800">Akses rekam klien terintegrasi</span>
+        </section>
+        <section id="professional-account-manager" class="rounded-xl border border-slate-200 p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-sm font-bold text-slate-900">Manajemen Akun Profesional</h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600">Khusus Owner/Peer Counselor. Tambahkan Psikolog Klinis dan Psikiater dengan username serta kata sandi awal.</p></div>
+            <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">Owner</span>
+          </div>
+          <form id="professional-account-form" class="mt-4 grid grid-cols-1 gap-3">
+            <label class="block text-xs font-semibold text-slate-700">Nama lengkap
+              <input name="name" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="Nama profesional" />
+            </label>
+            <label class="block text-xs font-semibold text-slate-700">Username
+              <input name="username" required minlength="3" maxlength="60" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,59}" autocomplete="off" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="contoh: nama.psikolog" />
+            </label>
+            <label class="block text-xs font-semibold text-slate-700">Email (opsional)
+              <input name="email" type="email" maxlength="160" autocomplete="email" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="nama@contoh.id" />
+            </label>
+            <label class="block text-xs font-semibold text-slate-700">Profesi
+              <select name="profession" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm">
+                <option value="">Pilih profesi</option>
+                <option value="Psikolog Klinis">Psikolog Klinis</option>
+                <option value="Psikiater">Psikiater</option>
+              </select>
+            </label>
+            <label class="block text-xs font-semibold text-slate-700">Kata sandi awal
+              <input name="temporaryPassword" type="password" required minlength="10" maxlength="128" autocomplete="new-password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="Minimal 10 karakter, huruf dan angka" />
+            </label>
+            <button type="submit" class="rounded-xl bg-[#142B4A] px-4 py-3 text-sm font-bold text-white">Buat Akun Profesional</button>
+            <p id="professional-account-status" class="text-xs text-slate-600" role="status" aria-live="polite"></p>
+          </form>
+          <div class="mt-4 border-t border-slate-200 pt-4">
+            <h4 class="text-sm font-bold text-slate-900">Akun profesional terdaftar</h4>
+            <div id="professional-account-list" class="mt-3 space-y-2"><p class="text-xs text-slate-500">Buka Pengaturan Akun untuk memuat daftar akun.</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA KHUSUS CETAK PDF -->
+  <div id="print-report-container" class="hidden"></div>
+  <script src="theme-glass-violet-blue.js?v=20261206"></script>
+  <script src="questionnaire-ui.js?v=20261213-responsive-v1"></script>
+  <script src="instruments.js?v=20261215-sesi25-explicit-skip-v2"></script>
+  <script src="communication-instruments.js?v=20261212-sesi16-v1"></script>
+  <script src="cognitive-instruments.js?v=20261212-sesi16-v1"></script>
+  <script src="session16-personality-instruments.js?v=20261212-sesi16-personality-v1"></script>
+  <script src="session16-counselor-guide.js?v=20261212-sesi16-guide-v1"></script>
+  <script src="session17-soft-skills-instruments.js?v=20261212-sesi17-v1"></script>
+   <script src="session18-self-protection-instruments.js?v=20261212-sesi18-v1"></script>
+  <script src="session19-sleep-recovery-instruments.js?v=20261212-sesi19-v1"></script>
+  <script src="session20-grief-adaptation-instruments.js?v=20261212-sesi20-v1"></script>
+  <script src="session21-academic-occupational-instruments.js?v=20261212-sesi21-v1"></script>
+  <script src="session22-meaning-values-purpose-instruments.js?v=20261213-sesi22-v1"></script>
+  <script src="session23-digital-wellbeing-instruments.js?v=20261213-sesi23-v1"></script>
+  <script src="session24-social-welfare-instruments.js?v=20261213-sesi24-v1"></script>
+  <script src="session25-trauma-instruments.js?v=20261215-sesi25-explicit-skip-v2"></script>
+  <script src="session25-clinical-instruments.js?v=20261215-sesi25-ssct60-v1"></script>
+  <script src="session25-narrative-exploration.js?v=20261214-sesi25-v2"></script>
+  <script src="apa-spkj-conceptualization.js"></script>
+  <script src="response-validity.js"></script>
+  <script src="clinical-governance-suite.js"></script>
+  <script src="sos-tele-summary.js?v=1"></script>
+  <script src="lgbtq-affirmative-questionnaire.js?v=20261208-required-ui3"></script>
+  <script src="lgbtq-hiv-awareness-hub.js?v=20261209-questionnaires-retired2"></script>
+  
+  <script src="assessmentDraftBackup.js?v=1"></script>
+  <script src="reportStatusManager.js?v=1"></script>
+  <script src="app-v20261210.js?v=20261222-hasil-terpadu-v1"></script>
+  <script src="rekam-klinis-dewasa.js?v=7"></script>
+  <script src="client-journaling-v20261210.js?v=20261222-hasil-terpadu-v1"></script>
+  <script src="billing-dashboard.js?v=1.33"></script>
+  <script src="telehealth-dashboard.js?v=7"></script>
+  <script src="dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3"></script>
+  <script src="summary-journaling-card-v20261210.js"></script>
+  <script src="dashboard-recovery.js?v=20261216-landscape-nav-fix-v8-journal-relocation"></script>
+  <script type="module" src="clinical-assessment-dashboard.js?v=20261214-session25-examiner-panels-v1&catalog=20261210-active-readiness1"></script>
+  <script type="module" src="session25-tat-examiner.js?v=20261214-tat-examiner-v1"></script>
+  <script src="qrcodejs.js?v=20261211-k2-qr-v1"></script>
+  <script src="hiv-psychosocial-core.js?v=20261209-hiv-report-v2"></script>
+  <script src="hiv-psychosocial-dashboard.js?v=20261211-k2-qr-popup-v1"></script>
+  <script src="clinical-hub-bootstrap.js?v=15-sessions25-narrative"></script>
+  <script src="client-records-v20261210.js?v=20261222-hasil-terpadu-v1"></script>
+  <script src="integrated-assessment-report-v20261210.js?v=20261222-hasil-terpadu-v1"></script>
+  <script src="/psych-tools-workflow-htp-v3.js?v=20261222-hasil-terpadu-v1"></script>
+  <script src="assistant-floating.js?v=20261222-hasil-terpadu-v1"></script>
+  <script src="counselor-workspace-redesign.js?v=20261214-layout3"></script>
+  <script src="dashboard-drawer-navigation.js?v=20261216-desktop-slide-v7"></script>
+  <script src="ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1"></script>
+  <script src="professional-accounts-dashboard.js?v=20261216-multi-account-v1"></script>
+  <div id="finalize-confirm-modal" class="report-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finalize-modal-title" hidden>
+    <div class="report-modal-card glass-card">
+      <header><h3 id="finalize-modal-title" class="panel-title">Konfirmasi Penyimpanan Laporan Final</h3>
+        <p class="panel-subtitle">Pastikan seluruh bagian laporan telah ditinjau, disesuaikan, dan didukung data asesmen. Setelah disahkan, draf otomatis akan dikunci.</p></header>
+      <div class="report-modal-body">
+        <pre data-confirm-summary class="summary-box"></pre>
+        <div data-confirm-warnings class="warning-box" hidden></div>
+        <label data-flag-ack-wrap class="ack-checkbox-row" hidden>
+          <input type="checkbox" data-flag-ack-checkbox />
+          <span>Saya telah meninjau seluruh flag kritis yang tercantum dan memverifikasi tindak lanjutnya.</span>
+        </label>
+        <label class="examiner-field"><span class="field-label">Nama / identitas pemeriksa</span>
+          <input type="text" data-examiner-name class="field-input" maxlength="120" autocomplete="off" placeholder="Nama pemeriksa" required /></label>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" data-confirm-cancel class="report-btn report-btn-secondary">Batal</button>
+        <button type="button" data-confirm-submit class="report-btn report-btn-primary">Konfirmasi &amp; Kunci Laporan Final</button>
+      </footer>
+    </div>
+  </div>
+  </div>
+</body>
+</html>

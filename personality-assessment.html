@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#53275F">
+<meta name="description" content="Kuesioner eksploratif kepribadian dan pola relasi. Hasil bersifat deskriptif, bukan diagnosis.">
+<title>Asesmen Kepribadian & Relasi</title>
+<style>
+:root{color-scheme:light;--purple:#53275F;--blue:#445EB3;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--purple);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(100% - 28px,820px);margin:28px auto 60px}
+header,.panel{background:#fff;border:1px solid rgba(83,39,95,.18);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 28px rgba(83,39,95,.06)}
+.brand{color:var(--purple);font-weight:750;letter-spacing:.02em}
+h1,h2{color:var(--purple);line-height:1.25;margin:.35em 0 .55em}
+h1{font-size:clamp(1.45rem,4vw,2rem)}
+h2{font-size:1.12rem}
+p{margin:.4em 0 .8em}
+.muted,.status{color:var(--blue);font-size:.92rem}
+.notice{border-left:4px solid var(--blue);padding:10px 12px;background:#fff}
+label{display:block;font-weight:650;margin:12px 0 6px}
+input[type=text]{width:100%;min-height:46px;border:1px solid var(--blue);border-radius:10px;padding:10px 12px;font:inherit}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:450}
+.consent input{margin-top:6px;accent-color:var(--purple)}
+.question{padding:16px 0;border-bottom:1px solid rgba(83,39,95,.15)}
+.question:last-child{border-bottom:0}
+.question legend{font-weight:650;margin-bottom:10px}
+.options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.option{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px;border:1px solid rgba(68,94,179,.35);border-radius:10px;min-height:70px;text-align:center;font-size:.8rem}
+.option input{accent-color:var(--purple)}
+.signature-wrap{border:1px solid var(--blue);border-radius:12px;overflow:hidden;background:#fff;touch-action:none}
+canvas{display:block;width:100%;height:150px;touch-action:none}
+button{border:0;border-radius:12px;padding:12px 18px;min-height:46px;font:inherit;font-weight:700;cursor:pointer}
+button.primary{background:var(--purple);color:#fff}
+button.secondary{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hidden{display:none!important}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid rgba(83,39,95,.12)}
+.score-row strong{color:var(--purple)}
+.score-value{color:var(--blue);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:560px){main{width:min(100% - 18px,820px);margin:12px auto 32px}.panel,header{padding:15px;border-radius:14px}.options{gap:4px}.option{font-size:.68rem;padding:7px 2px;min-height:76px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">ASESMEN KLINIS APP · MENU 6</div>
+<h1 id="assessment-title">Asesmen Kepribadian & Relasi</h1>
+<p id="assessment-description" class="muted">Memuat instrumen…</p>
+<p class="notice">Instrumen ini merupakan bank butir orisinal untuk refleksi diri. Hasil tidak memiliki norma populasi atau cut-off klinis, bukan diagnosis, dan bukan pengganti wawancara atau asesmen profesional.</p>
+<p id="link-status" class="status" role="status" aria-live="polite">Memverifikasi tautan…</p>
+</header>
+<form id="personality-form" class="hidden">
+<section class="panel">
+<h2>Identitas dan persetujuan</h2>
+<label for="participant-name">Nama lengkap</label>
+<input id="participant-name" name="participantName" type="text" minlength="3" maxlength="160" autocomplete="name" required>
+<label class="consent"><input id="consent" type="checkbox" required><span>Saya memahami tujuan dan batasan instrumen ini. Saya bersedia jawaban dan hasil refleksi disimpan pada ID Klien yang ditautkan dan dapat ditinjau konselor.</span></label>
+<label for="signature-pad">Tanda tangan elektronik</label>
+<div class="signature-wrap"><canvas id="signature-pad" width="900" height="220" aria-label="Area tanda tangan elektronik"></canvas></div>
+<div class="actions"><button id="clear-signature" type="button" class="secondary">Hapus tanda tangan</button><span id="signature-status" class="status">Tanda tangan belum dibubuhkan.</span></div>
+</section>
+<section class="panel">
+<h2>Petunjuk pengerjaan</h2>
+<p>Pilih jawaban yang paling menggambarkan pengalaman atau kecenderungan Anda. Tidak ada jawaban benar atau salah.</p>
+<p id="progress" class="muted">0 butir dijawab</p>
+</section>
+<div id="questions"></div>
+<section class="panel actions"><button id="submit-button" type="submit" class="primary">Kirim Jawaban</button><span id="submit-status" class="status" role="status" aria-live="polite"></span></section>
+</form>
+<section id="result" class="panel hidden" aria-live="polite">
+<h2>Hasil refleksi</h2><p id="result-note" class="notice"></p><div id="result-scores"></div>
+</section>
+</main>
+<script src="/personality-assessments.js?v=menu6-assessments-v1"></script>
+<script src="/personality-assessment-client.js?v=menu6-assessments-v2"></script>
+</body>
+</html>

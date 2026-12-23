@@ -1,0 +1,8 @@
+# D1 migration target for Telekonseling Worker Previews only.
+# This file points Wrangler's migration command at the same isolated database
+# configured under [previews.d1_databases] in wrangler.toml.
+[[d1_databases]]
+binding = "TELECOUNSELING_DB"
+database_name = "asesmen-klinis-telecounseling-staging"
+database_id = "4312afc0-81d4-4068-879a-c6070f37ba3e"
+migrations_dir = "migrations"

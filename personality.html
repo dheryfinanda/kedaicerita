@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#53275F">
+<meta name="referrer" content="no-referrer">
+<title>MBTI 40 Butir — KedaiCerita</title>
+<link rel="icon" href="/assets/logo-asesmen-klinis.png">
+<style>
+:root{color-scheme:light;--purple:#53275F;--blue:#445EB3;--ink:#53275F;--muted:#445EB3;--line:#445EB3}
+*{box-sizing:border-box}body{margin:0;background:#FFFFFF;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line);background:#FFFFFF} .wrap{width:min(920px,100% - 28px);margin:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:16px 0}.brand img{width:42px;height:42px;object-fit:contain}.brand strong{color:var(--purple);font-size:15px}
+main{padding:24px 0 64px}.hero,.panel,.question{border:1px solid var(--line);border-radius:16px;background:#FFFFFF;padding:18px;margin-bottom:14px}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:0 0 8px;color:var(--purple)}h2{font-size:18px;margin:0 0 10px;color:var(--purple)}
+p{margin:8px 0;color:var(--muted)}.notice{border-left:4px solid var(--blue);background:#FFFFFF;padding:12px 14px;border-radius:8px;font-size:13px}
+label{display:block;font-size:14px;font-weight:650;margin:12px 0 6px}input[type=text]{width:100%;min-height:46px;border:1px solid #445EB3;border-radius:10px;padding:10px 12px;font:inherit}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:13px}.consent input{margin-top:4px;width:18px;height:18px;accent-color:var(--purple);flex:none}
+.question h3{font-size:15px;margin:0 0 12px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;font-weight:500;cursor:pointer}.choice:has(input:checked){border:2px solid var(--blue);background:#FFFFFF;padding:11px}.choice input{margin-top:3px;accent-color:var(--blue);flex:none}
+button{min-height:46px;border:0;border-radius:11px;padding:11px 18px;background:var(--purple);color:#FFFFFF;font-weight:750;font-size:14px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#FFFFFF;color:var(--purple);border:1px solid var(--purple)}.signature-wrap{border:1px dashed #445EB3;border-radius:12px;background:#FFFFFF;overflow:hidden}.signature-wrap canvas{display:block;width:100%;height:160px;touch-action:none;cursor:crosshair}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.status{font-size:13px;color:var(--muted);min-height:20px}.status.error{color:#53275F}.status.success{color:#445EB3}
+#result{display:none}.result-code{font-size:36px;font-weight:850;letter-spacing:.1em;color:var(--purple)}.dimension{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.hidden{display:none!important}
+@media(max-width:620px){.choices{grid-template-columns:1fr}.hero,.panel,.question{padding:15px}.brand{padding:12px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap brand"><img src="/assets/logo-asesmen-klinis.png" alt=""><strong>KedaiCerita</strong></div></header>
+<main class="wrap">
+<section class="hero">
+<h1>Tes Preferensi Kepribadian — 40 Butir</h1>
+<p>Menu 6 · Kepribadian, Preferensi &amp; Pola Relasi</p>
+<div class="notice">Instrumen ini mengikuti lembar 40 butir dari PDF yang disediakan konselor. Hasil bersifat refleksi diri edukatif, bukan diagnosis, bukan label kepribadian tetap, dan bukan tes MBTI resmi berlisensi. Tidak tersedia norma populasi atau validasi psikometrik lokal.</div>
+<p id="link-status" class="status" role="status" aria-live="polite">Memverifikasi tautan…</p>
+</section>
+<form id="mbti-form" class="hidden">
+<section class="panel">
+<h2>Identitas dan persetujuan</h2>
+<label for="participant-name">Nama lengkap</label>
+<input id="participant-name" name="participantName" type="text" minlength="3" maxlength="160" autocomplete="name" required>
+<label class="consent"><input id="consent" type="checkbox" required><span>Saya memahami bahwa ini adalah instrumen refleksi diri edukatif, bukan diagnosis atau tes MBTI resmi berlisensi. Saya bersedia jawaban dan hasil saya disimpan pada ID Klien yang ditautkan dan dapat ditinjau konselor.</span></label>
+<label for="signature-pad">Tanda tangan elektronik</label>
+<div class="signature-wrap"><canvas id="signature-pad" width="900" height="220" aria-label="Area tanda tangan elektronik"></canvas></div>
+<div class="actions"><button id="clear-signature" type="button" class="secondary">Hapus tanda tangan</button><span id="signature-status" class="status">Tanda tangan belum dibubuhkan.</span></div>
+</section>
+<section class="panel"><h2>Petunjuk pengerjaan</h2><p>Pilih satu jawaban A atau B yang paling menggambarkan kecenderungan alami Anda. Jawablah seluruh 40 butir. Tidak ada jawaban benar atau salah.</p><p id="progress">0 dari 40 butir dijawab</p></section>
+<div id="questions"></div>
+<section class="panel actions"><button id="submit-button" type="submit">Kirim Jawaban</button><span id="submit-status" class="status" role="status" aria-live="polite"></span></section>
+</form>
+<section id="result" class="panel" aria-live="polite">
+<h2>Hasil refleksi preferensi</h2><div id="result-code" class="result-code"></div><p id="result-profile"></p><div id="result-dimensions"></div><p class="notice">Interpretasi ini merupakan ringkasan deskriptif dari pilihan pada 40 butir. Bahas hasil bersama konselor; jangan gunakan sebagai satu-satunya dasar keputusan klinis, pendidikan, pekerjaan, atau relasi.</p>
+</section>
+</main>
+<script>var INSTRUMENTS = window.INSTRUMENTS = {};</script>
+<script src="/mbti-instrument.js?v=menu6-mbti40-v4"></script>
+<script src="/personality-client.js?v=menu6-mbti40-v4"></script>
+</body></html>

@@ -1,0 +1,26 @@
+name: AI governance unit tests
+
+on:
+  push:
+    branches: [main, fix/strict-clinical-ai-gate-v1-44]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ai-governance-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check strict clinical gate syntax
+        run: |
+          node --experimental-default-type=module --check strict-clinical-ai-gate.js
+          node --experimental-default-type=module --check worker.js
+      - name: Run governance and strict gate tests
+        run: |
+          node --experimental-default-type=module --test tests/ai-governance-and-tri-provider.test.mjs tests/strict-clinical-ai-gate.test.mjs

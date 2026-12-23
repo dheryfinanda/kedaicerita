@@ -1,0 +1,47 @@
+name: Anthropic live synthetic validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anthropic-live-synthetic-validation
+  cancel-in-progress: false
+
+jobs:
+  live-synthetic-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Verify API key is configured
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Repository secret ANTHROPIC_API_KEY is not configured. No API request was sent."
+            exit 1
+          fi
+      - name: Run budget-capped synthetic-only live validation
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          VALIDATION_DRY_RUN: "0"
+          VALIDATION_REPEATS: "2"
+        run: node --experimental-default-type=module run-validation.mjs
+      - name: Upload synthetic validation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: anthropic-live-synthetic-validation
+          path: |
+            validation-output/validation-report.md
+            validation-output/validation-results.json
+          if-no-files-found: ignore
+          retention-days: 14

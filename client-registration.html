@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5B3FA0"><title>Pendaftaran Klien · KedaiCerita</title>
+<style>
+:root{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#2A1F4D;background:#F6F3FB;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,480px);background:#fff;border:1px solid #E3DDF5;border-radius:22px;padding:clamp(22px,5vw,34px);box-shadow:0 16px 42px rgba(42,31,77,.08)}
+.mark{width:48px;height:48px;border-radius:15px;background:#5B3FA0;color:white;display:grid;place-items:center;font-size:23px;font-weight:800}
+h1{font-size:23px;line-height:1.25;margin:18px 0 8px;letter-spacing:-.5px}p{font-size:14px;line-height:1.6;color:#625879;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px}input{width:100%;min-height:48px;border:1px solid #CFC6E6;border-radius:12px;padding:12px 14px;font-family:inherit;font-size:15px;font-weight:500;color:#2A1F4D;outline:none}
+input:focus{border-color:#5B3FA0;box-shadow:0 0 0 3px #5B3FA022}
+button{width:100%;min-height:49px;border:0;border-radius:12px;background:#5B3FA0;color:#fff;font-family:inherit;font-size:14px;font-weight:700;margin-top:22px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.hint{font-size:12px;color:#776D8D;margin-top:14px}
+.status{font-size:13px;line-height:1.6;margin-top:16px;color:#9E174B}.status.success{padding:14px;border-radius:12px;background:#F2EFFA;color:#2A1F4D}
+.client-id{display:block;font-size:18px;font-weight:800;color:#5B3FA0;margin:8px 0;overflow-wrap:anywhere}
+</style></head>
+<body><main><div class="mark" aria-hidden="true">R</div><h1>Pendaftaran Klien KedaiCerita</h1><p>Isi nama lengkap dan nomor WhatsApp aktif. ID Klien akan dibuat otomatis setelah pendaftaran berhasil.</p>
+<form id="registration-form"><label for="fullName">Nama lengkap</label><input id="fullName" name="fullName" autocomplete="name" maxlength="160" required minlength="3" placeholder="Nama sesuai identitas">
+<label for="whatsappNumber">Nomor WhatsApp</label><input id="whatsappNumber" name="whatsappNumber" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required placeholder="Contoh: 081234567890">
+<button id="submit" type="submit">Daftar terapi</button></form><div id="status" class="status" role="status" aria-live="polite"></div>
+<p class="hint">Setelah pendaftaran, konselor KedaiCerita akan menentukan nominal terapi dan menerbitkan invoice pembayaran. Tautan pembayaran akan diberikan setelah invoice tersedia.</p></main>
+<script>
+(()=>{const form=document.getElementById("registration-form"),button=document.getElementById("submit"),status=document.getElementById("status");
+form.addEventListener("submit",async event=>{event.preventDefault();button.disabled=true;button.textContent="Menyimpan pendaftaran…";status.className="status";status.textContent="";
+try{const values=Object.fromEntries(new FormData(form).entries());const response=await fetch("/api/public/client-registration",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(values)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.message||"Pendaftaran belum berhasil.");
+form.hidden=true;status.className="status success";status.innerHTML="Pendaftaran berhasil disimpan.<span class=\"client-id\"></span>Konselor akan menentukan nominal terapi dan menerbitkan invoice. Simpan ID Klien ini untuk referensi.";status.querySelector(".client-id").textContent=data.client.clientId;
+}catch(error){status.textContent=error.message;button.disabled=false;button.textContent="Coba daftar kembali";}});
+})();
+</script></body></html>
