@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: asesmen-klinis-app-${{ github.workflow }}-${{ github.ref }}
+  group: kedaicerita-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   validate:
@@ -987,7 +987,7 @@ jobs:
         id: credentials
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+          CF_ACCOUNT_ID: fb1ecb5f6cbbb52e5ae83de1c1e60763
         run: |
           if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
@@ -999,7 +999,7 @@ jobs:
         if: steps.credentials.outputs.configured == 'true'
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+          CF_ACCOUNT_ID: fb1ecb5f6cbbb52e5ae83de1c1e60763
         shell: bash
         run: bash .github/scripts/verify-cloudflare-token.sh
       - name: Deploy Worker and static assets
@@ -1007,7 +1007,7 @@ jobs:
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ env.CF_API_TOKEN_NORMALIZED }}
-          accountId: ce93322c6516395f79966d951d57ab99
+          accountId: fb1ecb5f6cbbb52e5ae83de1c1e60763
           command: deploy
           wranglerVersion: "4.171.0"
       - name: Fail when production deployment credentials are missing

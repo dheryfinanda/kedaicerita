@@ -1323,12 +1323,14 @@ export default {
 };
 
 
-const VAPID_PUBLIC_KEY = "BLKV9fZrX6n1x4qZ9O-mBjNFytqLhhUKxzMFfWIiWpOHKYYNDj5zylS8V0aT7AQecgkttuXVY0XevnLWEUW5KLs";
-const VAPID_SUBJECT = "https://asesmen-klinis-app.denyarifinmartyonns.workers.dev";
+const DEFAULT_VAPID_SUBJECT = "https://kedaicerita.dheryfnanda.workers.dev";
+const getVapidPublicKey = (env) => String(env?.VAPID_PUBLIC_KEY || "").trim();
+const getVapidSubject = (env) => String(env?.VAPID_SUBJECT || DEFAULT_VAPID_SUBJECT).trim();
 
 async function handlePushPublicKey(env) {
-  if (!env.VAPID_PRIVATE_KEY) return jsonResponse({ ok: false, message: "Layanan notifikasi belum dikonfigurasi." }, 503);
-  return jsonResponse({ ok: true, publicKey: VAPID_PUBLIC_KEY });
+  const publicKey = getVapidPublicKey(env);
+  if (!env.VAPID_PRIVATE_KEY || !publicKey) return jsonResponse({ ok: false, message: "Layanan notifikasi belum dikonfigurasi." }, 503);
+  return jsonResponse({ ok: true, publicKey });
 }
 
 async function handleSavePushSubscription(request, env) {
@@ -1374,8 +1376,9 @@ function isAllowedJournalPushEndpoint(value) {
 }
 
 async function handleJournalPushPublicKey(env) {
-  if (!env.VAPID_PRIVATE_KEY) return jsonResponse({ok:false,message:"Layanan notifikasi Jurnaling belum dikonfigurasi."},503);
-  return jsonResponse({ok:true,publicKey:VAPID_PUBLIC_KEY});
+  const publicKey = getVapidPublicKey(env);
+  if (!env.VAPID_PRIVATE_KEY || !publicKey) return jsonResponse({ok:false,message:"Layanan notifikasi Jurnaling belum dikonfigurasi."},503);
+  return jsonResponse({ok:true,publicKey});
 }
 
 async function handleSaveJournalPushSubscription(request, env) {
@@ -1751,16 +1754,18 @@ async function hkdfExpand(prk, info, length) {
   return output.slice(0, length);
 }
 async function createVapidAuthorization(endpoint, env) {
+  const publicKey = getVapidPublicKey(env);
+  if (!publicKey) throw new Error("VAPID_PUBLIC_KEY is not configured");
   const audience = new URL(endpoint).origin;
   const header = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
   const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
-    aud: audience, exp: Math.floor(Date.now() / 1000) + 12 * 60 * 60, sub: VAPID_SUBJECT
+    aud: audience, exp: Math.floor(Date.now() / 1000) + 12 * 60 * 60, sub: getVapidSubject(env)
   })));
   const unsigned = header + "." + payload;
   const privateBytes = Uint8Array.from(atob(env.VAPID_PRIVATE_KEY), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("pkcs8", privateBytes, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const signature = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(unsigned)));
-  return "vapid t=" + unsigned + "." + bytesToBase64Url(signature) + ", k=" + VAPID_PUBLIC_KEY;
+  return "vapid t=" + unsigned + "." + bytesToBase64Url(signature) + ", k=" + publicKey;
 }
 async function encryptPushPayload(subscription, payload) {
   const clientPublic = base64UrlToBytes(subscription.keys.p256dh);
@@ -6603,7 +6608,7 @@ async function callGeneralAssistantWebSearch(env, messages) {
       headers: {
         "content-type": "application/json",
         Authorization: "Bearer " + env.OPENROUTER_API_KEY.trim(),
-        "HTTP-Referer": "https://asesmenklinis.my.id",
+        "HTTP-Referer": "https://kedaicerita.dheryfnanda.workers.dev",
         "X-Title": "Asesmen Klinis App AI Copilot"
       },
       body: JSON.stringify({

@@ -37,7 +37,7 @@ jobs:
           test -f dashboard-ui.js
           test -f sw-v11.js
           test -f telehealth-dashboard.js
-          grep -q 'name = "asesmen-klinis-app"' wrangler.toml
+          grep -q 'name = "kedaicerita"' wrangler.toml
           grep -q 'binding = "DRAWING_PHOTOS"' wrangler.toml
           grep -q 'bucket_name = "ruangteduh-sesi-menggambar"' wrangler.toml
           test -f drawing-session-worker.js
@@ -53,14 +53,14 @@ jobs:
       - name: Verify Cloudflare API token and account access
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+          CF_ACCOUNT_ID: fb1ecb5f6cbbb52e5ae83de1c1e60763
         shell: bash
         run: bash .github/scripts/verify-cloudflare-token.sh
 
       - name: Deploy Worker and complete static asset manifest
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.CF_API_TOKEN_NORMALIZED }}
-          CLOUDFLARE_ACCOUNT_ID: ce93322c6516395f79966d951d57ab99
+          CLOUDFLARE_ACCOUNT_ID: fb1ecb5f6cbbb52e5ae83de1c1e60763
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::error::GitHub Actions secret CLOUDFLARE_API_TOKEN is missing."

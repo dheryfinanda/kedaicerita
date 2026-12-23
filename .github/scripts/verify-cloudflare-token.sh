@@ -44,7 +44,7 @@ account_response="$(curl --silent --show-error \
   "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}")"
 account_id="$(printf '%s' "$account_response" | jq -r 'select(.success == true) | .result.id // empty')"
 if [[ "$account_id" != "$CF_ACCOUNT_ID" ]]; then
-  echo "::error::Cloudflare token is active but cannot access the configured production account. Create an Account API Token scoped to this account with Workers Editor for the existing Worker 'asesmen-klinis-app' (or use the 'Edit Cloudflare Workers' template), then replace GitHub Actions secret CLOUDFLARE_API_TOKEN. Never add this deployment token to Worker secrets."
+  echo "::error::Cloudflare token is active but cannot access the configured production account. Create an Account API Token scoped to this account with Workers Editor for the existing Worker 'kedaicerita' (or use the 'Edit Cloudflare Workers' template), then replace GitHub Actions secret CLOUDFLARE_API_TOKEN. Never add this deployment token to Worker secrets."
   printf '%s' "$account_response" | jq -c '{errors,messages}' || true
   exit 1
 fi

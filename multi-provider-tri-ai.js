@@ -565,7 +565,7 @@ export function resolveFiveProviderExecutor(env = {}, fetchImpl = fetch) {
         } else {
           headers.Authorization = "Bearer " + cfg.apiKey;
           if (key === "openrouter") {
-            headers["HTTP-Referer"] = "https://asesmenklinis.my.id";
+            headers["HTTP-Referer"] = "https://kedaicerita.dheryfnanda.workers.dev";
             headers["X-Title"] = "Asesmen Klinis App v1.44";
           }
           const models = {

@@ -870,7 +870,7 @@ function renderCounselorAvatar(photoId, initialsId, name, photoDataUrl) {
 }
 
 
-const COUNSELOR_PUSH_PUBLIC_KEY = "BLKV9fZrX6n1x4qZ9O-mBjNFytqLhhUKxzMFfWIiWpOHKYYNDj5zylS8V0aT7AQecgkttuXVY0XevnLWEUW5KLs";
+// VAPID public key is fetched dynamically from /api/push-public-key so keys can be rotated in Worker env/secrets.
 
 function decodePushKey(value) {
   var normalized = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -1096,9 +1096,15 @@ async function enableCounselorPushNotifications() {
     await navigator.serviceWorker.ready;
     var subscription = await registration.pushManager.getSubscription();
     if (!subscription) {
+      var keyResponse = await fetch("/api/push-public-key");
+      var keyData = await keyResponse.json().catch(function () { return {}; });
+      if (!keyResponse.ok || !keyData.publicKey) {
+        setNotificationStatus(keyData.message || "Layanan notifikasi belum dikonfigurasi.", true);
+        return;
+      }
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: decodePushKey(COUNSELOR_PUSH_PUBLIC_KEY)
+        applicationServerKey: decodePushKey(keyData.publicKey)
       });
     }
     var response = await fetch("/api/push-subscription", {
