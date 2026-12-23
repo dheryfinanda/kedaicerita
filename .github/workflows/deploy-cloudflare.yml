@@ -39,7 +39,7 @@ jobs:
           test -f telehealth-dashboard.js
           grep -q 'name = "kedaicerita"' wrangler.toml
           grep -q 'binding = "DRAWING_PHOTOS"' wrangler.toml
-          grep -q 'bucket_name = "ruangteduh-sesi-menggambar"' wrangler.toml
+          grep -q 'bucket_name = "kedaicerita-sesi-menggambar"' wrangler.toml
           test -f drawing-session-worker.js
           test -f drawing-session-client.js
           test -f drawing-session-client-v7.js
@@ -72,7 +72,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          base="https://asesmenklinis.my.id"
+          base="https://kedaicerita.dheryfnanda.workers.dev"
           ok=0
           for attempt in $(seq 1 15); do
             body="$(curl --silent --show-error --location --max-time 15 "$base/api/version?deploy_check=$GITHUB_SHA-$attempt" || true)"
@@ -140,7 +140,7 @@ jobs:
           grep -Fq 'results.hidden = !verified || drawingPermissions.canReview !== true' /tmp/psych-tools-workflow.js
           grep -Fq 'drawingPermissionsPromiseToken' /tmp/psych-tools-workflow.js
           grep -Fq 'latest.counselorToken === token' /tmp/psych-tools-workflow.js
-          for base in "https://asesmenklinis.my.id" "https://www.asesmenklinis.my.id"; do
+          for base in "https://kedaicerita.dheryfnanda.workers.dev"; do
             status=$(curl --silent --show-error --location --output /tmp/drawing-unauth.json --write-out '%{http_code}' "$base/api/drawing/session?token=invalid")
             test "$status" = "401"
             status=$(curl --silent --show-error --location --output /tmp/drawing-results-unauth.json --write-out '%{http_code}' "$base/api/drawing/results?clientId=CLI-TEST")

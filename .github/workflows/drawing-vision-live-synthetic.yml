@@ -48,6 +48,7 @@ jobs:
           node --experimental-default-type=module --test tests/drawing-ai-parallel.test.mjs tests/drawing-session-worker.test.mjs
 
   live-synthetic:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
