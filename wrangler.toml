@@ -1,23 +1,25 @@
-name = "asesmen-klinis-app"
+name = "kedaicerita"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
 
 [[kv_namespaces]]
 binding = "ASESMEN_KV"
-id = "cef3a59013354006af1b046b2bb51047"
+id = "8e61f2b294e84c1a9644c374a9923ff3"
 
 [assets]
 directory = "."
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
-[[r2_buckets]]
-binding = "DRAWING_PHOTOS"
-bucket_name = "ruangteduh-sesi-menggambar"
-
-[[previews.r2_buckets]]
-binding = "DRAWING_PHOTOS"
-bucket_name = "ruangteduh-sesi-menggambar-preview"
+# Enable R2 in Cloudflare Dashboard (code 10042) and create buckets before uncommenting.
+# [[r2_buckets]]
+# binding = "DRAWING_PHOTOS"
+# bucket_name = "kedaicerita-sesi-menggambar"
+#
+# [[previews.r2_buckets]]
+# binding = "DRAWING_PHOTOS"
+# bucket_name = "kedaicerita-sesi-menggambar-preview"
 
 [[durable_objects.bindings]]
 name = "CLIENT_ACCESS_LOCKS"
@@ -78,7 +80,7 @@ AI_ASSISTANT_OPENROUTER_MODEL = "openrouter/auto"
 AI_ASSISTANT_OPENROUTER_WEB_SEARCH_MODEL = "openrouter/auto"
 AI_ASSISTANT_AUTO_ORDER = "cloudflare,openrouter,openai,anthropic,groq,gemini"
 AI_ASSISTANT_CLOUDFLARE_MODEL = "@cf/openai/gpt-oss-20b"
-CLOUDFLARE_ACCOUNT_ID = "ce93322c6516395f79966d951d57ab99"
+CLOUDFLARE_ACCOUNT_ID = "fb1ecb5f6cbbb52e5ae83de1c1e60763"
 
 AI_ASSISTANT_ANTHROPIC_ENABLED = "true"
 AI_ASSISTANT_GROQ_MODEL = "llama-3.3-70b-versatile"
@@ -160,7 +162,7 @@ CLOUDFLARE_ACCOUNT_ID = "preview-disabled"
 
 [[previews.kv_namespaces]]
 binding = "ASESMEN_KV"
-id = "7d0bd1b2f7fa4d19a3fcf76ee59a82dd"
+id = "323efe2a0b5243008df206cbed53f980"
 
 [[previews.durable_objects.bindings]]
 name = "CLIENT_ACCESS_LOCKS"
