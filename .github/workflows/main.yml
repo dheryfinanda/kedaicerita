@@ -1022,7 +1022,7 @@ jobs:
           set -euo pipefail
           trap 'rc=$?; echo "::error::Production smoke verification failed (exit ${rc}): ${BASH_COMMAND}" >&2; exit "$rc"' ERR
           set -x
-          base="https://asesmenklinis.my.id"
+          base="https://kedaicerita.dheryfnanda.workers.dev"
           wait_for_api_release() {
             local host="$1" expected="$2" label="$3" body=""
             for attempt in $(seq 1 90); do
@@ -1070,7 +1070,7 @@ jobs:
           test "$drawing_results_status" = "403"
           drawing_permissions_status="$(curl --silent --show-error --location --max-time 15 -o /tmp/drawing-permissions-response.json -w '%{http_code}' "$base/api/drawing/permissions")"
           test "$drawing_permissions_status" = "401"
-          www_html="$(wait_for_page_content "https://www.asesmenklinis.my.id/" 'psych-tools-workflow-htp-v3.js?v=20261222-hasil-terpadu-v1' 'www HTML with the current questionnaire pause UI release')"
+          www_html="$(wait_for_page_content "https://kedaicerita.dheryfnanda.workers.dev/" 'psych-tools-workflow-htp-v3.js?v=20261222-hasil-terpadu-v1' 'www HTML with the current questionnaire pause UI release')"
           grep -Fq 'clinical-workspace-clean.css?v=20261216-clean-shell-v1' <<< "$www_html"
           grep -Fq 'ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' <<< "$www_html"
           grep -Fq 'ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' <<< "$www_html"
@@ -1092,11 +1092,11 @@ jobs:
           grep -Fq 'env(safe-area-inset-top)' <<< "$clean_workspace_css"
           illustration="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "$base/assets/counseling-illustration.svg")"
           grep -Fq 'Ilustrasi konseling klinis' <<< "$illustration"
-          www_login_glass_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "https://www.asesmenklinis.my.id/counselor-login-glass.css?v=20261216-ruangteduh-v1")"
+          www_login_glass_css="$(curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 2 "https://kedaicerita.dheryfnanda.workers.dev/counselor-login-glass.css?v=20261216-ruangteduh-v1")"
           grep -Fq 'grid-template-columns:minmax(0,1fr) minmax(0,1fr)' <<< "$www_login_glass_css"
           if grep -Fq '<button id="btn-cancel-pin"' <<< "$html"; then echo "::error::Obsolete login clear button is still present"; exit 1; fi
           if grep -Fq '<button id="btn-cancel-pin"' <<< "$www_html"; then echo "::error::Obsolete login clear button is still present on www"; exit 1; fi
-          www_api_version="$(wait_for_api_release "https://www.asesmenklinis.my.id" "1.44" "www domain")"
+          www_api_version="$(wait_for_api_release "https://kedaicerita.dheryfnanda.workers.dev" "1.44" "www domain")"
           grep -Fq 'assistant-floating.css?v=20261222-hasil-terpadu-v1' <<< "$html"
           grep -Fq 'questionnaire-ui.css?v=20261213-responsive-v1' <<< "$html"
           grep -Fq 'Ruang tenang untuk bercerita dan menjaga dirimu.' <<< "$html"
@@ -1506,5 +1506,5 @@ jobs:
           grep -Fq 'function buildSections' <<< "$hiv_core_js"
           grep -Fq 'section.observasiSOAP' <<< "$hiv_core_js"
           grep -Fq 'bukan diagnosis' <<< "$hiv_core_js"
-          echo "Production smoke test passed: Worker API v1.44 and app shell v1.44, 25 catalog session definitions with general intake paused (HTTP 410), unified GitHub Actions, explicit Copilot privacy acknowledgement, client results card containment, six dashboard menus, separate K1/K2 results, seven-part editable HIV reports, tailored recommendations, SOAP notes, print/PDF action, clinical session results, responsive navigation, and core UI assets are served from asesmenklinis.my.id."
+          echo "Production smoke test passed: Worker API v1.44 and app shell v1.44, 25 catalog session definitions with general intake paused (HTTP 410), unified GitHub Actions, explicit Copilot privacy acknowledgement, client results card containment, six dashboard menus, separate K1/K2 results, seven-part editable HIV reports, tailored recommendations, SOAP notes, print/PDF action, clinical session results, responsive navigation, and core UI assets are served from kedaicerita.dheryfnanda.workers.dev."
 # RuangTeduh responsive workspace regression guards.
