@@ -1,5 +1,5 @@
 name: Repository validation
-# Release trigger: this workflow deploys on every validated push to main.
+
   push:
     branches: [main]
   pull_request:
