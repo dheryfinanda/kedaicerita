@@ -1,7 +1,5 @@
 name: Repository validation
-# Validate application invariants, privacy boundaries, version consistency, and production assets.
-# RuangTeduh login integration: verify the minimal branded login, hidden compatibility hooks, and PWA cache entry.
-on:
+# Release trigger: this workflow deploys on every validated push to main.
   push:
     branches: [main]
   pull_request:
@@ -1507,4 +1505,4 @@ jobs:
           grep -Fq 'section.observasiSOAP' <<< "$hiv_core_js"
           grep -Fq 'bukan diagnosis' <<< "$hiv_core_js"
           echo "Production smoke test passed: Worker API v1.44 and app shell v1.44, 25 catalog session definitions with general intake paused (HTTP 410), unified GitHub Actions, explicit Copilot privacy acknowledgement, client results card containment, six dashboard menus, separate K1/K2 results, seven-part editable HIV reports, tailored recommendations, SOAP notes, print/PDF action, clinical session results, responsive navigation, and core UI assets are served from kedaicerita.dheryfnanda.workers.dev."
-# RuangTeduh responsive workspace regression guards.
+# kedaicerita responsive workspace regression guards.
