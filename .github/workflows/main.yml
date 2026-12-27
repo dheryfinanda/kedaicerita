@@ -75,19 +75,19 @@ jobs:
         run: |
           grep -q 'version:"1.44"' worker.js
           ! grep -q 'id="app-version-label"' index.html
-          grep -q 'ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' index.html
+          grep -q 'kedaicerita-dashboard.css?v=20261216-responsive-layout-v4' index.html
           grep -q 'hasil-asesmen-responsive.css?v=20261219-fullwidth-flat-v5' index.html
-          grep -q 'ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' index.html
+          grep -q 'kedaicerita-dashboard.js?v=20261216-rt-dashboard-v1' index.html
           grep -q 'app-v20261210.js?v=20261222-hasil-terpadu-v1' index.html
           grep -q '/app-v20261210.js?v=20261222-hasil-terpadu-v1' sw-v11.js
           grep -q 'dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3' index.html
           grep -q '/dashboard-ui.js?v=20261216-telehealth-legacy-route-v1-journal-single-owner-v3' sw-v11.js
-          grep -q '/ruangteduh-dashboard.css?v=20261216-responsive-layout-v4' sw-v11.js
+          grep -q '/kedaicerita-dashboard.css?v=20261216-responsive-layout-v4' sw-v11.js
           grep -q '/hasil-asesmen-responsive.css?v=20261219-fullwidth-flat-v5' sw-v11.js
-          grep -q '/ruangteduh-dashboard.js?v=20261216-rt-dashboard-v1' sw-v11.js
-          grep -q 'AsesmenKlinisApp v.1.44' app.js
+          grep -q '/kedaicerita-dashboard.js?v=20261216-rt-dashboard-v1' sw-v11.js
+          grep -q 'kedaicerita v.1.44' app.js
           test -f hasil-asesmen-responsive.css
-          grep -q 'AsesmenKlinisApp v.1.44' app-v20261210.js
+          grep -q 'kedaicerita v.1.44' app-v20261210.js
           grep -Fq 'const QUESTIONNAIRE_SESSION_POLICY' app.js
           grep -Fq 'const QUESTIONNAIRE_SESSION_POLICY' app-v20261210.js
           grep -q 'asesmen-klinis-shell-v81-hasil-terpadu-v1-' sw-v11.js
@@ -145,11 +145,11 @@ jobs:
           node --check dashboard-recovery.js
           node --check dashboard-drawer-navigation.js
           grep -Fq 'counselor-sidebar-expanded' dashboard-drawer-navigation.js
-          grep -Fq '(min-width:1024px) and (orientation:landscape)' ruangteduh-dashboard.css
-          grep -Fq -- '--rt-sidebar-collapsed:76px' ruangteduh-dashboard.css
-          grep -Fq -- '--rt-sidebar-expanded:256px' ruangteduh-dashboard.css
-          grep -Fq 'overflow-wrap:anywhere!important' ruangteduh-dashboard.css
-          node --check ruangteduh-dashboard.js
+          grep -Fq '(min-width:1024px) and (orientation:landscape)' kedaicerita-dashboard.css
+          grep -Fq -- '--rt-sidebar-collapsed:76px' kedaicerita-dashboard.css
+          grep -Fq -- '--rt-sidebar-expanded:256px' kedaicerita-dashboard.css
+          grep -Fq 'overflow-wrap:anywhere!important' kedaicerita-dashboard.css
+          node --check kedaicerita-dashboard.js
           node --check client-records.js
           node --check integrated-assessment-report.js
           node --check summary-journaling-card.js
