@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style id="ruangteduh-splash-critical">
+  <style id="kedaicerita-splash-critical">
     html.loading .app-content {
       opacity: 0;
       visibility: hidden;
@@ -31,12 +31,12 @@
       visibility: visible;
       transition: opacity 420ms ease, visibility 420ms ease;
     }
-    #ruangteduh-splash.is-hidden {
+    #kedaicerita-splash.is-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    #ruangteduh-splash .splash-mark {
+    #kedaicerita-splash .splash-mark {
       width: 104px;
       height: 104px;
       display: grid;
@@ -44,25 +44,25 @@
       border-radius: 50%;
       background: #E3DDF5;
       box-shadow: 0 14px 36px rgba(91,63,160,.12), inset 0 1px 0 rgba(255,255,255,.9);
-      animation: ruangteduh-leaf-pulse 1.8s ease-in-out infinite;
+      animation: kedaicerita-leaf-pulse 1.8s ease-in-out infinite;
     }
-    #ruangteduh-splash svg { width: 66px; height: 66px; display: block; }
-    @keyframes ruangteduh-leaf-pulse {
+    #kedaicerita-splash svg { width: 66px; height: 66px; display: block; }
+    @keyframes kedaicerita-leaf-pulse {
       0%, 100% { transform: scale(1); opacity: .88; }
       50% { transform: scale(1.055); opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #ruangteduh-splash .splash-mark { animation: none !important; }
-      #ruangteduh-splash, .app-content { transition: none !important; }
+      #kedaicerita-splash .splash-mark { animation: none !important; }
+      #kedaicerita-splash, .app-content { transition: none !important; }
     }
   </style>
   <noscript>
     <style>
       html.loading .app-content { opacity: 1 !important; visibility: visible !important; }
-      #ruangteduh-splash { display: none !important; }
+      #kedaicerita-splash { display: none !important; }
     </style>
   </noscript>
-  <script id="ruangteduh-splash-controller">
+  <script id="kedaicerita-splash-controller">
     (function () {
       "use strict";
       var completed = false;
@@ -73,7 +73,7 @@
         completed = true;
         window.clearTimeout(fallbackTimer);
         document.documentElement.classList.remove("loading");
-        var splash = document.getElementById("ruangteduh-splash");
+        var splash = document.getElementById("kedaicerita-splash");
         if (splash) {
           splash.classList.add("is-hidden");
           window.setTimeout(function () {
